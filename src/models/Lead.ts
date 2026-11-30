@@ -1,6 +1,11 @@
 import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose"
 
-import { LEAD_COUNTRIES, LEAD_SOURCES, LEAD_STATUSES, LEAD_STUDY_LEVELS } from "@/lib/validations/lead"
+import {
+  LEAD_COUNTRIES,
+  LEAD_SOURCES,
+  LEAD_STATUSES,
+  STORED_LEAD_STUDY_LEVELS,
+} from "@/lib/validations/lead"
 
 export { LEAD_STATUSES }
 
@@ -18,10 +23,10 @@ const noteSchema = new Schema(
 const leadSchema = new Schema(
   {
     fullName: { type: String, required: true, trim: true, maxlength: 80 },
-    phone: { type: String, required: true, maxlength: 16 },
+    phone: { type: String, default: "", maxlength: 16 },
     email: { type: String, default: null },
     country: { type: String, enum: LEAD_COUNTRIES, required: true },
-    studyLevel: { type: String, enum: LEAD_STUDY_LEVELS, required: true },
+    studyLevel: { type: String, enum: STORED_LEAD_STUDY_LEVELS, required: true },
     source: { type: String, enum: LEAD_SOURCES, default: "website" },
     status: { type: String, enum: LEAD_STATUSES, default: "new", index: true },
     assignedTo: { type: String, default: null, index: true },

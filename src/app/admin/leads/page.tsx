@@ -3,7 +3,13 @@ import Link from "next/link"
 
 import { AddLeadButton } from "@/components/admin/leads/add-lead"
 import { ListToolbar } from "@/components/admin/list-toolbar"
-import { EmptyState, formatDate, PageHeader, Panel, StatusPill } from "@/components/admin/page-parts"
+import {
+  EmptyState,
+  formatDate,
+  PageHeader,
+  Panel,
+  StatusPill,
+} from "@/components/admin/page-parts"
 import { Pagination } from "@/components/admin/pagination"
 import { requireUserOrRedirect } from "@/lib/auth/session"
 import { LEAD_STATUSES } from "@/lib/validations/lead"
@@ -50,30 +56,37 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
 
       <Panel>
         <div className="flex flex-wrap items-center gap-1 border-b px-3 pt-3">
-          {[{ id: undefined, label: "All", n: data.all }, ...LEAD_STATUSES.map((s) => ({ id: s, label: s, n: data.byStatus[s] }))].map(
-            (t) => {
-              const active = query.status === t.id || (!query.status && !t.id)
-              return (
-                <Link
-                  key={t.label}
-                  href={tabHref(t.id)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "-mb-px flex items-center gap-1.5 border-b-2 px-3 pb-2.5 text-sm capitalize",
-                    active ? "border-brand-gold font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {t.label}
-                  <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums">{t.n}</span>
-                </Link>
-              )
-            }
-          )}
+          {[
+            { id: undefined, label: "All", n: data.all },
+            ...LEAD_STATUSES.map((s) => ({ id: s, label: s, n: data.byStatus[s] })),
+          ].map((t) => {
+            const active = query.status === t.id || (!query.status && !t.id)
+            return (
+              <Link
+                key={t.label}
+                href={tabHref(t.id)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "-mb-px flex items-center gap-1.5 border-b-2 px-3 pb-2.5 text-sm capitalize",
+                  active
+                    ? "border-brand-gold font-medium"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {t.label}
+                <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums">
+                  {t.n}
+                </span>
+              </Link>
+            )
+          })}
           <Link
             href={mineHref()}
             className={cn(
               "mb-2 ml-auto rounded-full border px-3 py-1 text-xs",
-              query.mine ? "border-brand-forest bg-brand-forest text-white" : "hover:bg-muted"
+              query.mine
+                ? "border-brand-forest bg-brand-forest text-white"
+                : "hover:bg-muted"
             )}
           >
             Assigned to me
@@ -83,8 +96,10 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
 
         {data.items.length === 0 ? (
           <EmptyState
-            title={query.q || query.status || query.mine ? "No leads match" : "No leads yet"}
-            description="New consultation requests from the website land here."
+            title={
+              query.q || query.status || query.mine ? "No leads match" : "No leads yet"
+            }
+            description="New consultation requests and contact messages from the website land here."
           />
         ) : (
           <div className="overflow-x-auto">
@@ -102,19 +117,30 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                 {data.items.map((lead) => (
                   <tr key={lead.id} className="border-b last:border-0 hover:bg-muted/50">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/leads/${lead.id}`} className="font-medium hover:underline">
+                      <Link
+                        href={`/admin/leads/${lead.id}`}
+                        className="font-medium hover:underline"
+                      >
                         {lead.fullName}
                       </Link>
-                      <span className="block text-xs text-muted-foreground">{lead.phone}</span>
+                      {(lead.phone || lead.email) && (
+                        <span className="block text-xs text-muted-foreground">
+                          {lead.phone || lead.email}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       {lead.country}
-                      <span className="block text-xs text-muted-foreground">{lead.studyLevel}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {lead.studyLevel}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <StatusPill status={lead.status} />
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{lead.assignedName ?? "Unassigned"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {lead.assignedName ?? "Unassigned"}
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                       {formatDate(lead.createdAt)}
                       <span className="block text-xs capitalize">{lead.source}</span>
@@ -127,7 +153,11 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         )}
         <Pagination
           basePath="/admin/leads"
-          params={{ q: query.q, status: query.status, mine: query.mine ? "1" : undefined }}
+          params={{
+            q: query.q,
+            status: query.status,
+            mine: query.mine ? "1" : undefined,
+          }}
           page={data.page}
           totalPages={data.totalPages}
           total={data.total}

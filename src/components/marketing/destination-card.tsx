@@ -90,7 +90,7 @@ export function DestinationCard({ destination: d, index }: { destination: Destin
         </div>
         {d.featured ? (
           <Link
-            href="/#consultation"
+            href={`/destinations/${d.slug}`}
             className="group/btn flex w-full items-center justify-between rounded-full bg-white px-6 py-3 text-sm font-semibold text-stone-950 shadow-md transition-all duration-300 hover:bg-amber-50 hover:shadow-lg active:scale-[0.98]"
           >
             {d.cta}
@@ -98,7 +98,7 @@ export function DestinationCard({ destination: d, index }: { destination: Destin
           </Link>
         ) : (
           <Link
-            href="/#consultation"
+            href={`/destinations/${d.slug}`}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-300 transition-all duration-200 group-hover:translate-x-1.5 hover:text-white"
           >
             {d.cta} <span className="text-base font-bold">→</span>

@@ -62,25 +62,40 @@ export function DetailsLedger({ caption, items }: { caption: string; items: stri
 
   return (
     <div ref={ref}>
-      <h2 className="mb-6 text-sm font-medium text-brand-gold">{caption}</h2>
-      <ul className="columns-2 gap-x-5 font-serif text-[0.9375rem] leading-snug text-brand-forest sm:flex sm:flex-wrap sm:gap-x-7 sm:gap-y-3 sm:text-[clamp(1.0625rem,1.5vw,1.3125rem)]">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-semibold tracking-[0.18em] text-brand-muted uppercase">
+            A careful process
+          </p>
+          <h2 className="mt-2 max-w-xl font-serif text-2xl leading-tight tracking-tight text-brand-forest sm:text-3xl">
+            {caption}
+          </h2>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-cream px-3 py-2 text-[10px] font-semibold tracking-[0.12em] text-brand-muted uppercase">
+          <span className="font-serif text-lg leading-none text-brand-forest">
+            {String(items.length).padStart(2, "0")}
+          </span>
+          details
+        </span>
+      </div>
+      <ul className="grid gap-2.5 text-sm leading-snug text-brand-charcoal sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => (
           <li
             key={item}
             data-item
-            className="mb-2.5 flex break-inside-avoid items-baseline gap-2 sm:mb-0 sm:inline-flex"
+            className="flex min-h-14 items-start gap-3 rounded-xl border border-brand-border/80 bg-brand-cream/70 px-3.5 py-3"
           >
             <svg
               data-tick
               aria-hidden
-              viewBox="0 0 12 12"
-              className="size-[0.7em] shrink-0 translate-y-[0.05em] text-brand-gold"
+              viewBox="0 0 16 16"
+              className="mt-0.5 size-4 shrink-0 rounded-full bg-brand-forest p-[3px] text-brand-gold"
             >
               <path
-                d="M2 6.4 4.8 9 10 3"
+                d="m2.5 8 3.2 3.1 7-7"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />

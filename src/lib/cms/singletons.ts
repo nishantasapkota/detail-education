@@ -180,7 +180,13 @@ export const home = defineSingleton({
         { type: "text", name: "partnersTitle", label: "Partners heading" },
         { type: "text", name: "visasKicker", label: "Visa wins kicker" },
         { type: "text", name: "visasTitle", label: "Visa wins heading" },
-        { type: "textarea", name: "visasIntro", label: "Visa wins intro", rows: 2, wide: true },
+        {
+          type: "textarea",
+          name: "visasIntro",
+          label: "Visa wins intro",
+          rows: 2,
+          wide: true,
+        },
       ],
     },
     {
@@ -235,7 +241,8 @@ export const home = defineSingleton({
 export const business = defineSingleton({
   key: "business",
   title: "Business details",
-  description: "Contact details used in the footer, WhatsApp buttons and the visit card.",
+  description:
+    "Contact details, branch locations and social links used across the public site.",
   permission: "settings.manage",
   cacheTags: ["business"],
   schema: z.object({
@@ -255,6 +262,19 @@ export const business = defineSingleton({
     address: text(200),
     hours: text(120),
     mapUrl: url(),
+    branches: z
+      .array(
+        z.object({
+          name: text(80),
+          address: text(240),
+          emails: z.string().trim().max(500).default(""),
+          phones: z.string().trim().max(500).default(""),
+          hours: text(120),
+          mapUrl: url(),
+        })
+      )
+      .max(12)
+      .default([]),
     facebook: url(),
     instagram: url(),
     youtube: url(),
@@ -294,6 +314,29 @@ export const business = defineSingleton({
         },
         { type: "textarea", name: "address", label: "Address", rows: 2, wide: true },
         { type: "text", name: "hours", label: "Opening hours", wide: true },
+      ],
+    },
+    {
+      title: "Branches",
+      description:
+        "These locations appear on the contact page. Add multiple emails or phone numbers on separate lines.",
+      fields: [
+        {
+          type: "repeater",
+          name: "branches",
+          label: "Branches",
+          itemLabel: "Branch",
+          max: 12,
+          wide: true,
+          fields: [
+            { name: "name", label: "Branch name", type: "text" },
+            { name: "hours", label: "Opening hours", type: "text" },
+            { name: "address", label: "Address", type: "textarea", wide: true },
+            { name: "phones", label: "Phone numbers", type: "textarea" },
+            { name: "emails", label: "Email addresses", type: "textarea" },
+            { name: "mapUrl", label: "Google Maps link", type: "text", wide: true },
+          ],
+        },
       ],
     },
     {

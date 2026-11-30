@@ -38,7 +38,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="text-xs text-muted-foreground">Phone</dt>
-              <dd>{lead.phone}</dd>
+              <dd>{lead.phone || "Not provided"}</dd>
             </div>
             {lead.email && (
               <div>
@@ -56,19 +56,29 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
             </div>
           </dl>
           <div className="mt-5 grid gap-2">
-            <a
-              href={`https://wa.me/${digits}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-center gap-2 rounded-lg bg-brand-forest-mid px-3 py-2 text-sm font-medium text-white hover:bg-brand-forest"
-            >
-              <MessageCircle className="size-4" /> WhatsApp
-            </a>
-            <a href={`tel:${lead.phone}`} className="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-muted">
-              <Phone className="size-4" /> Call
-            </a>
+            {lead.phone && (
+              <>
+                <a
+                  href={`https://wa.me/${digits}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-lg bg-brand-forest-mid px-3 py-2 text-sm font-medium text-white hover:bg-brand-forest"
+                >
+                  <MessageCircle className="size-4" /> WhatsApp
+                </a>
+                <a
+                  href={`tel:${lead.phone}`}
+                  className="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-muted"
+                >
+                  <Phone className="size-4" /> Call
+                </a>
+              </>
+            )}
             {lead.email && (
-              <a href={`mailto:${lead.email}`} className="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-muted">
+              <a
+                href={`mailto:${lead.email}`}
+                className="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-muted"
+              >
                 <Mail className="size-4" /> Email
               </a>
             )}

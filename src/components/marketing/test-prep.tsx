@@ -46,7 +46,7 @@ export function TestPrep({ content: c, courses }: { content: HomeContent; course
                   {t.fee && <span className="block text-gray-500">{t.fee}</span>}
                 </span>
                 <Link
-                  href="/#consultation"
+                  href={`/courses/${t.slug}`}
                   className="inline-flex items-center gap-1 font-semibold text-brand-forest transition-all duration-200 group-hover:translate-x-1 hover:text-brand-gold"
                 >
                   Cohort timetable →

@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Consultation } from "@/components/marketing/consultation"
 import { DocumentationTimeline } from "@/components/marketing/documentation-timeline"
 import { Destinations } from "@/components/marketing/destinations"
+import { EligibilityQuiz } from "@/components/marketing/eligibility-quiz"
 import { Hero } from "@/components/marketing/hero"
 import { Journal } from "@/components/marketing/journal"
 import { PartnerMarquee } from "@/components/marketing/partner-marquee"
@@ -93,6 +94,7 @@ export default async function HomePage() {
         />
       )}
       <Consultation content={content} business={business} />
+      <EligibilityQuiz whatsappUrl={business.whatsappUrl} />
     </>
   )
 }

@@ -4,11 +4,21 @@ import { Logo } from "@/components/marketing/logo"
 import { getBusiness } from "@/services/content.service"
 
 const EXPLORE = [
-  { href: "/#destinations", label: "Destinations" },
-  { href: "/#testprep", label: "Test preparation" },
-  { href: "/#stories", label: "Success stories" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/services", label: "Services" },
+  { href: "/courses", label: "Test preparation" },
+  { href: "/success-stories", label: "Student stories" },
   { href: "/journal", label: "Insights & guides" },
   { href: "/about", label: "About us" },
+  { href: "/founder", label: "Founder’s note" },
+  { href: "/event", label: "Events" },
+]
+
+const STUDENT_SUPPORT = [
+  { href: "/online-consultation", label: "Online consultation" },
+  { href: "/online-application", label: "Application support" },
+  { href: "/student-counseling", label: "Student counselling" },
+  { href: "/contact", label: "Contact us" },
 ]
 
 const SOCIALS = [
@@ -27,7 +37,7 @@ export async function MarketingFooter() {
     <footer className="border-t border-gray-100 bg-white py-16 text-xs text-gray-500">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="space-y-3 md:col-span-5">
+          <div className="space-y-3 md:col-span-4">
             <Logo />
             <p className="max-w-sm leading-relaxed">{b.tagline}</p>
             {socials.length > 0 && (
@@ -54,7 +64,19 @@ export async function MarketingFooter() {
               ))}
             </ul>
           </nav>
-          <div className="space-y-2.5 md:col-span-4">
+          <nav className="space-y-2.5 md:col-span-3" aria-label="Student support">
+            <h2 className="font-semibold tracking-wider text-brand-forest uppercase">Student support</h2>
+            <ul className="space-y-2">
+              {STUDENT_SUPPORT.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="transition-colors hover:text-brand-forest">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="space-y-2.5 md:col-span-2">
             <h2 className="font-semibold tracking-wider text-brand-forest uppercase">Let&apos;s connect</h2>
             <ul className="space-y-2">
               <li>{b.address}</li>

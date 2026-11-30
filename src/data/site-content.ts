@@ -70,7 +70,8 @@ export const HOME_DEFAULTS = {
   partnersTitle: "We work directly with universities you know.",
   visasKicker: "Visa success",
   visasTitle: "Visas granted. Journeys begun.",
-  visasIntro: "A few of the students who recently received their study visas with our guidance.",
+  visasIntro:
+    "A few of the students who recently received their study visas with our guidance.",
   storiesKicker: "Student voices",
   storiesTitle: "Big journeys. Personal stories.",
   consultTitle: "Your next chapter starts here.",
@@ -94,6 +95,32 @@ export const BUSINESS_DEFAULTS = {
   address: "Putalisadak (opposite Star Mall), Kathmandu, Nepal",
   hours: "Sunday to Friday, 9:30 AM to 5:30 PM",
   mapUrl: null as string | null,
+  branches: [
+    {
+      name: "Head Office",
+      address: "Devkota Sadak, Baneshwor, Kathmandu",
+      emails: "info@detaileducation.edu.np",
+      phones: "+9779806050657\n+ 014588503",
+      hours: "9 AM–6 PM · Sunday to Friday",
+      mapUrl: "https://maps.app.goo.gl/qXd6Awjz5jZHDMCy5" as string | null,
+    },
+    {
+      name: "Belbari Branch",
+      address: "Belbari-1, Morang (Opposite of Malpot)",
+      emails: "belbaridetaileducation1@gmail.com",
+      phones: "+977-21-434386\n+977-9842221989",
+      hours: "9 AM–6 PM · Sunday to Friday",
+      mapUrl: "https://maps.app.goo.gl/fHc5Fr4aueVcLF1j7" as string | null,
+    },
+    {
+      name: "Pathari, Morang",
+      address: "Pathari, Morang",
+      emails: "detai.edu.consultancypathari@gmail.com",
+      phones: "9852044906\n9812316442",
+      hours: "9 AM–6 PM · Sunday to Friday",
+      mapUrl: "https://maps.app.goo.gl/zAPRTNK1iUF2vPm3A" as string | null,
+    },
+  ],
   facebook: null as string | null,
   instagram: null as string | null,
   youtube: null as string | null,
@@ -377,10 +404,34 @@ export const SEED_PARTNERS = [
 
 /** Sample visa wins using placeholder photos. Replace with real, consented student photos. */
 export const SEED_VISA_SUCCESSES = [
-  { name: "Anisha S.", country: "Australia", university: "Monash University", intake: "Feb 2026", photo: "/images/dest-australia.jpg" },
-  { name: "Rohan K.", country: "United Kingdom", university: "Coventry University", intake: "Jan 2026", photo: "/images/dest-uk.jpg" },
-  { name: "Sujata T.", country: "USA", university: "Arizona State University", intake: "Fall 2025", photo: "/images/dest-usa.jpg" },
-  { name: "Bikash G.", country: "Australia", university: "Deakin University", intake: "Jul 2025", photo: "/images/dest-australia.jpg" },
+  {
+    name: "Anisha S.",
+    country: "Australia",
+    university: "Monash University",
+    intake: "Feb 2026",
+    photo: "/images/dest-australia.jpg",
+  },
+  {
+    name: "Rohan K.",
+    country: "United Kingdom",
+    university: "Coventry University",
+    intake: "Jan 2026",
+    photo: "/images/dest-uk.jpg",
+  },
+  {
+    name: "Sujata T.",
+    country: "USA",
+    university: "Arizona State University",
+    intake: "Fall 2025",
+    photo: "/images/dest-usa.jpg",
+  },
+  {
+    name: "Bikash G.",
+    country: "Australia",
+    university: "Deakin University",
+    intake: "Jul 2025",
+    photo: "/images/dest-australia.jpg",
+  },
 ].map((v, i) => ({ ...v, order: i + 1, published: true }))
 
 export const SEED_TEAM = [

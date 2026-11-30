@@ -4,6 +4,9 @@ export const LEAD_COUNTRIES = [
   "Not sure yet",
   "USA",
   "United Kingdom",
+  "New Zealand",
+  "Cyprus",
+  "Finland",
   "Australia",
   "Canada",
   "Germany",
@@ -15,6 +18,11 @@ export const LEAD_STUDY_LEVELS = [
   "Postgraduate (Master's)",
   "PhD / Doctoral",
   "Diploma / Pathway",
+] as const
+export const GENERAL_INQUIRY_STUDY_LEVEL = "General enquiry" as const
+export const STORED_LEAD_STUDY_LEVELS = [
+  ...LEAD_STUDY_LEVELS,
+  GENERAL_INQUIRY_STUDY_LEVEL,
 ] as const
 
 /** Consultation request from the marketing page. Phone is a Nepali number without +977. */
@@ -30,21 +38,89 @@ export const leadSchema = z.object({
 })
 export type LeadInput = z.input<typeof leadSchema>
 
+export const contactMessageSchema = z.object({
+  fullName: z.string().trim().min(2, "Please enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email address").max(254),
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .default("")
+    .transform((value) => value.replace(/[^\d+]/g, ""))
+    .refine((value) => !value || /^\+?\d{7,15}$/.test(value), {
+      message: "Enter a valid phone number",
+    }),
+  subject: z.string().trim().min(3, "Please add a subject").max(120),
+  message: z.string().trim().min(10, "Please add a little more detail").max(1800),
+})
+export type ContactMessageInput = z.infer<typeof contactMessageSchema>
+
+export const ELIGIBILITY_INTAKES = [
+  "Jan/Feb 2027",
+  "May/June 2027",
+  "Sept/Oct 2027",
+] as const
+
+export const eligibilityAnswersSchema = z.object({
+  studyLevel: z.enum(["bachelor", "masters", "pathway"]),
+  academics: z.enum(["high", "mid", "low", "awaiting"]),
+  gap: z.enum(["fresh", "oneToThree", "overThree"]),
+  english: z.enum(["high", "mid", "notTaken"]),
+  budget: z.enum(["low", "moderate", "flexible"]),
+  priority: z.enum(["affordable", "work", "spouse", "fast"]),
+})
+
+export const eligibilityLeadSchema = leadSchema
+  .pick({ fullName: true, phone: true })
+  .extend({
+    intake: z.enum(ELIGIBILITY_INTAKES),
+    answers: eligibilityAnswersSchema,
+    company: z.string().max(120).optional(),
+  })
+
+export type EligibilityAnswers = z.infer<typeof eligibilityAnswersSchema>
+export type EligibilityLeadInput = z.input<typeof eligibilityLeadSchema>
+
 /** Pipeline stages a counsellor moves a lead through. */
-export const LEAD_STATUSES = ["new", "contacted", "counselling", "applied", "enrolled", "lost"] as const
+export const LEAD_STATUSES = [
+  "new",
+  "contacted",
+  "counselling",
+  "applied",
+  "enrolled",
+  "lost",
+] as const
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
 
-export const LEAD_SOURCES = ["website", "whatsapp", "walk-in", "phone", "event", "referral"] as const
+export const LEAD_SOURCES = [
+  "website",
+  "contact",
+  "whatsapp",
+  "walk-in",
+  "phone",
+  "event",
+  "referral",
+] as const
 
-export const leadNoteSchema = z.object({ body: z.string().trim().min(1, "Write something").max(2000) })
+export const leadNoteSchema = z.object({
+  body: z.string().trim().min(1, "Write something").max(2000),
+})
 
 export const leadUpdateSchema = z.object({
   status: z.enum(LEAD_STATUSES).optional(),
-  assignedTo: z.string().regex(/^[a-f\d]{24}$/i).nullable().optional(),
+  assignedTo: z
+    .string()
+    .regex(/^[a-f\d]{24}$/i)
+    .nullable()
+    .optional(),
 })
 
 /** Lead added by staff (walk-in, phone call...). Email optional. */
 export const staffLeadSchema = leadSchema.extend({
-  email: z.union([z.literal(""), z.email()]).transform((v) => v || null).nullable().default(null),
+  email: z
+    .union([z.literal(""), z.email()])
+    .transform((v) => v || null)
+    .nullable()
+    .default(null),
   source: z.enum(LEAD_SOURCES).default("walk-in"),
 })

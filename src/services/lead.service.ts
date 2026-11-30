@@ -6,18 +6,31 @@ import { AppError } from "@/lib/api/errors"
 import type { SessionUser } from "@/lib/auth/session"
 import { connectDB } from "@/lib/db/mongoose"
 import {
+  ELIGIBILITY_INTAKES,
   LEAD_STATUSES,
+  eligibilityLeadSchema,
+  contactMessageSchema,
+  GENERAL_INQUIRY_STUDY_LEVEL,
   leadNoteSchema,
   leadSchema,
   leadUpdateSchema,
   staffLeadSchema,
+  type EligibilityAnswers,
+  type ContactMessageInput,
   type LeadInput,
   type LeadStatus,
 } from "@/lib/validations/lead"
+import { ELIGIBILITY_QUESTIONS, matchEligibility } from "@/lib/eligibility-quiz"
 import { Lead } from "@/models/Lead"
 import { User } from "@/models/User"
 
-export type LeadNote = { id: string; body: string; authorName: string; kind: "note" | "event"; createdAt: string }
+export type LeadNote = {
+  id: string
+  body: string
+  authorName: string
+  kind: "note" | "event"
+  createdAt: string
+}
 
 export type LeadRow = {
   id: string
@@ -42,16 +55,20 @@ function toRow(d: RawLead): LeadRow {
   return {
     id: d._id.toString(),
     fullName: String(d.fullName),
-    phone: String(d.phone),
+    phone: String(d.phone ?? ""),
     email: (d.email as string | null) ?? null,
     country: String(d.country),
     studyLevel: String(d.studyLevel),
     source: String(d.source ?? "website"),
-    status: (LEAD_STATUSES as readonly string[]).includes(String(d.status)) ? (d.status as LeadStatus) : "new",
+    status: (LEAD_STATUSES as readonly string[]).includes(String(d.status))
+      ? (d.status as LeadStatus)
+      : "new",
     assignedTo: (d.assignedTo as string | null) ?? null,
     assignedName: (d.assignedName as string | null) ?? null,
     createdAt: new Date(d.createdAt as Date).toISOString(),
-    lastActivityAt: new Date((d.lastActivityAt ?? d.updatedAt ?? d.createdAt) as Date).toISOString(),
+    lastActivityAt: new Date(
+      (d.lastActivityAt ?? d.updatedAt ?? d.createdAt) as Date
+    ).toISOString(),
   }
 }
 
@@ -64,8 +81,84 @@ function parseId(id: string) {
 export async function createLead(input: LeadInput): Promise<{ id: string }> {
   const data = leadSchema.parse(input)
   await connectDB()
-  const lead = await Lead.create({ ...data, phone: `+977${data.phone}`, source: "website" })
+  const lead = await Lead.create({
+    ...data,
+    phone: `+977${data.phone}`,
+    source: "website",
+  })
   return { id: lead._id.toString() }
+}
+
+/** Public contact form. The message is saved in the lead timeline for the team. */
+export async function createContactLead(
+  input: ContactMessageInput
+): Promise<{ id: string }> {
+  const data = contactMessageSchema.parse(input)
+  await connectDB()
+  const lead = await Lead.create({
+    fullName: data.fullName,
+    email: data.email,
+    phone: data.phone,
+    country: "Not sure yet",
+    studyLevel: GENERAL_INQUIRY_STUDY_LEVEL,
+    source: "contact",
+    notes: [
+      {
+        body: "Contact form message\nSubject: " + data.subject + "\n\n" + data.message,
+        authorId: "contact-form",
+        authorName: "Website contact form",
+        kind: "event",
+      },
+    ],
+  })
+  return { id: lead._id.toString() }
+}
+
+/** Creates a CRM lead and saves the quiz profile in its timeline for counselors. */
+export async function createEligibilityLead(input: unknown) {
+  const data = eligibilityLeadSchema.parse(input)
+  const match = matchEligibility(data.answers)
+  const studyLevels: Record<EligibilityAnswers["studyLevel"], LeadInput["studyLevel"]> = {
+    bachelor: "Undergraduate (Bachelor's)",
+    masters: "Postgraduate (Master's)",
+    pathway: "Diploma / Pathway",
+  }
+  const answerSummary = ELIGIBILITY_QUESTIONS.map((question) => {
+    const value = data.answers[question.id]
+    const answer =
+      question.options.find((option) => option.value === value)?.label ?? value
+    return question.prompt + " " + answer
+  }).join("\n")
+  const intake = (ELIGIBILITY_INTAKES as readonly string[]).includes(data.intake)
+    ? data.intake
+    : ELIGIBILITY_INTAKES[0]
+
+  await connectDB()
+  const lead = await Lead.create({
+    fullName: data.fullName,
+    phone: "+977" + data.phone,
+    country: match.topCountry,
+    studyLevel: studyLevels[data.answers.studyLevel],
+    source: "website",
+    notes: [
+      {
+        body: [
+          "Eligibility quiz submitted",
+          "Top match: " + match.topCountry,
+          "Backup: " + match.backupCountry,
+          "Intake: " + intake,
+          "Scholarship: " + match.scholarshipEstimate,
+          "",
+          answerSummary,
+        ].join("\n"),
+        authorId: "eligibility-quiz",
+        authorName: "Eligibility quiz",
+        kind: "event",
+      },
+    ],
+  })
+
+  return match
 }
 
 /** Lead entered by staff (walk-in, phone…). */
@@ -75,19 +168,33 @@ export async function createStaffLead(input: unknown, actor: SessionUser) {
   const lead = await Lead.create({
     ...data,
     phone: `+977${data.phone}`,
-    notes: [{ body: `Added by ${actor.name} (${data.source})`, authorId: actor.id, authorName: actor.name, kind: "event" }],
+    notes: [
+      {
+        body: `Added by ${actor.name} (${data.source})`,
+        authorId: actor.id,
+        authorName: actor.name,
+        kind: "event",
+      },
+    ],
   })
   return { id: lead._id.toString(), fullName: lead.fullName }
 }
 
-export type LeadQuery = { q?: string; status?: string; mine?: boolean; page?: number; userId?: string }
+export type LeadQuery = {
+  q?: string
+  status?: string
+  mine?: boolean
+  page?: number
+  userId?: string
+}
 
 export async function listLeads(query: LeadQuery) {
   await connectDB()
   const limit = 25
   const page = Math.max(query.page ?? 1, 1)
   const filter: Record<string, unknown> = {}
-  if (query.status && (LEAD_STATUSES as readonly string[]).includes(query.status)) filter.status = query.status
+  if (query.status && (LEAD_STATUSES as readonly string[]).includes(query.status))
+    filter.status = query.status
   if (query.mine && query.userId) filter.assignedTo = query.userId
   const q = query.q?.trim().slice(0, 80)
   if (q) {
@@ -98,11 +205,22 @@ export async function listLeads(query: LeadQuery) {
   const base = { ...filter }
   delete base.status
   const [docs, total, counts] = await Promise.all([
-    Lead.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).select("-notes").lean<RawLead[]>(),
+    Lead.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .select("-notes")
+      .lean<RawLead[]>(),
     Lead.countDocuments(filter),
-    Lead.aggregate<{ _id: string; n: number }>([{ $match: base }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
+    Lead.aggregate<{ _id: string; n: number }>([
+      { $match: base },
+      { $group: { _id: "$status", n: { $sum: 1 } } },
+    ]),
   ])
-  const byStatus = Object.fromEntries(LEAD_STATUSES.map((s) => [s, 0])) as Record<LeadStatus, number>
+  const byStatus = Object.fromEntries(LEAD_STATUSES.map((s) => [s, 0])) as Record<
+    LeadStatus,
+    number
+  >
   for (const c of counts) if (c._id in byStatus) byStatus[c._id as LeadStatus] = c.n
 
   return {
@@ -145,7 +263,10 @@ export async function updateLead(id: string, input: unknown, actor: SessionUser)
   }
   if (data.assignedTo !== undefined && data.assignedTo !== lead.assignedTo) {
     if (data.assignedTo) {
-      const staff = await User.findOne({ _id: data.assignedTo, active: { $ne: false } }).select("name")
+      const staff = await User.findOne({
+        _id: data.assignedTo,
+        active: { $ne: false },
+      }).select("name")
       if (!staff) throw AppError.badRequest("That staff member doesn't exist")
       lead.assignedTo = data.assignedTo
       lead.assignedName = staff.name
@@ -158,7 +279,8 @@ export async function updateLead(id: string, input: unknown, actor: SessionUser)
   }
   if (events.length === 0) return { fullName: lead.fullName, changes: [] }
 
-  for (const body of events) lead.notes.push({ body, authorId: actor.id, authorName: actor.name, kind: "event" })
+  for (const body of events)
+    lead.notes.push({ body, authorId: actor.id, authorName: actor.name, kind: "event" })
   lead.lastActivityAt = new Date()
   await lead.save()
   return { fullName: lead.fullName, changes: events }
@@ -170,7 +292,15 @@ export async function addLeadNote(id: string, input: unknown, actor: SessionUser
   const res = await Lead.updateOne(
     { _id: parseId(id) },
     {
-      $push: { notes: { body, authorId: actor.id, authorName: actor.name, kind: "note", createdAt: new Date() } },
+      $push: {
+        notes: {
+          body,
+          authorId: actor.id,
+          authorName: actor.name,
+          kind: "note",
+          createdAt: new Date(),
+        },
+      },
       $set: { lastActivityAt: new Date(), ...(await firstContact(id)) },
     }
   )
@@ -185,7 +315,9 @@ async function firstContact(id: string) {
 
 export async function deleteLead(id: string) {
   await connectDB()
-  const doc = await Lead.findByIdAndDelete(parseId(id)).select("fullName").lean<{ fullName: string }>()
+  const doc = await Lead.findByIdAndDelete(parseId(id))
+    .select("fullName")
+    .lean<{ fullName: string }>()
   if (!doc) throw AppError.notFound("Lead")
   return doc
 }
@@ -195,15 +327,22 @@ export async function leadStats() {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   const [newThisWeek, open, byStatus, recent] = await Promise.all([
     Lead.countDocuments({ createdAt: { $gte: weekAgo } }),
-    Lead.countDocuments({ status: { $in: ["new", "contacted", "counselling", "applied"] } }),
-    Lead.aggregate<{ _id: string; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
+    Lead.countDocuments({
+      status: { $in: ["new", "contacted", "counselling", "applied"] },
+    }),
+    Lead.aggregate<{ _id: string; n: number }>([
+      { $group: { _id: "$status", n: { $sum: 1 } } },
+    ]),
     Lead.find({}).sort({ createdAt: -1 }).limit(6).select("-notes").lean<RawLead[]>(),
   ])
   return {
     newThisWeek,
     open,
     unassignedNew: await Lead.countDocuments({ status: "new", assignedTo: null }),
-    byStatus: LEAD_STATUSES.map((s) => ({ status: s, count: byStatus.find((b) => b._id === s)?.n ?? 0 })),
+    byStatus: LEAD_STATUSES.map((s) => ({
+      status: s,
+      count: byStatus.find((b) => b._id === s)?.n ?? 0,
+    })),
     recent: recent.map(toRow),
   }
 }

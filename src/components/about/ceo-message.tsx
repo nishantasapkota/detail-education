@@ -1,10 +1,7 @@
 import { MediaImage } from "@/components/ui/media-image"
 import type { AboutContent } from "@/services/content.service"
 
-/**
- * A short letter from the CEO: portrait on the left, set against an offset
- * gold block (the same device as the hero), the letter in serif on the right.
- */
+/** A leadership letter, presented as a quiet editorial spread. */
 export function CeoMessage({ content: c }: { content: AboutContent }) {
   const paragraphs = c.ceoMessage
     .split(/\n\s*\n/)
@@ -15,64 +12,73 @@ export function CeoMessage({ content: c }: { content: AboutContent }) {
   const initial = c.ceoName.match(/[A-Za-z]/)?.[0] ?? "D"
 
   return (
-    <section aria-labelledby="ceo-message" className="bg-brand-mint py-24 lg:py-32">
-      <div className="mx-auto grid max-w-7xl items-start gap-14 px-6 lg:grid-cols-12 lg:gap-12 lg:px-12">
-        <div className="mx-auto w-full max-w-[340px] lg:sticky lg:top-32 lg:col-span-4 lg:mx-0">
-          <div className="relative">
-            <div
-              aria-hidden
-              className="absolute inset-0 translate-x-4 translate-y-4 rounded-[26px] bg-brand-gold"
-            />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] bg-brand-forest">
-              {c.ceoPhoto ? (
-                <MediaImage
-                  src={c.ceoPhoto}
-                  alt={c.ceoName}
-                  fill
-                  sizes="340px"
-                  className="object-cover"
-                />
-              ) : (
-                <span
-                  aria-hidden
-                  className="absolute inset-0 flex items-center justify-center font-serif text-[10rem] text-white/10 italic select-none"
-                >
-                  {initial}
-                </span>
-              )}
-            </div>
-          </div>
+    <section aria-labelledby="ceo-message" className="bg-brand-mint px-6 py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl lg:px-6">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <p className="inline-flex items-center gap-3 text-[10px] font-semibold tracking-[0.18em] text-brand-muted uppercase">
+            <span className="h-px w-8 bg-brand-gold" />A personal note
+          </p>
+          <span className="rounded-full border border-brand-forest/10 bg-white/60 px-4 py-2 text-[10px] font-semibold tracking-[0.14em] text-brand-muted uppercase">
+            From our leadership
+          </span>
         </div>
 
-        <div className="lg:col-span-7 lg:col-start-6">
-          <h2
-            id="ceo-message"
-            className="font-serif text-3xl tracking-tight text-brand-forest sm:text-4xl"
-          >
-            {c.ceoHeading}
-          </h2>
-          <div className="mt-10 max-w-[62ch] font-serif text-[1.1875rem] leading-[1.7] text-brand-charcoal sm:text-xl">
-            {c.ceoGreeting && (
-              <p className="mb-6 text-brand-forest italic">{c.ceoGreeting}</p>
+        <div className="grid overflow-hidden rounded-[30px] border border-brand-forest/10 bg-brand-cream shadow-[0_28px_90px_-48px_rgb(13_39_31/0.34)] lg:grid-cols-12">
+          <div className="relative min-h-[400px] overflow-hidden bg-brand-forest sm:min-h-[500px] lg:col-span-4 lg:min-h-[650px]">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-16 -right-20 size-72 rounded-full border border-brand-gold/20"
+            />
+            {c.ceoPhoto ? (
+              <MediaImage
+                src={c.ceoPhoto}
+                alt={c.ceoName}
+                fill
+                sizes="(min-width: 1024px) 420px, 100vw"
+                className="object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="absolute inset-0 flex items-center justify-center font-serif text-[min(58vw,22rem)] leading-none text-white/[0.08] italic select-none"
+              >
+                {initial}
+              </span>
             )}
-            <div className="space-y-6">
-              {paragraphs.map((p) => (
-                <p key={p.slice(0, 40)}>{p}</p>
-              ))}
-            </div>
-            {(c.ceoSignoff || c.ceoName) && (
-              <div className="mt-12 border-t border-brand-forest/15 pt-8">
-                {c.ceoSignoff && <p className="text-brand-muted">{c.ceoSignoff}</p>}
-                {c.ceoName && (
-                  <p className="mt-2 text-[1.75rem] leading-tight text-brand-forest italic">
-                    {c.ceoName}
-                  </p>
-                )}
-                {c.ceoRole && (
-                  <p className="mt-1 font-sans text-sm text-brand-muted">{c.ceoRole}</p>
-                )}
+          </div>
+
+          <div className="px-7 py-9 sm:px-10 sm:py-12 lg:col-span-8 lg:px-14 lg:py-16">
+            <h2
+              id="ceo-message"
+              className="max-w-xl font-serif text-3xl leading-tight tracking-tight text-brand-forest sm:text-4xl"
+            >
+              {c.ceoHeading}
+            </h2>
+            <div className="mt-8 max-w-[62ch] font-serif text-[1.125rem] leading-[1.75] text-brand-charcoal/85 sm:mt-10 sm:text-xl">
+              {c.ceoGreeting && (
+                <p className="mb-6 text-brand-forest italic">{c.ceoGreeting}</p>
+              )}
+              <div className="space-y-6">
+                {paragraphs.map((p) => (
+                  <p key={p.slice(0, 40)}>{p}</p>
+                ))}
               </div>
-            )}
+              {(c.ceoSignoff || c.ceoName) && (
+                <div className="mt-10 border-t border-brand-forest/15 pt-7">
+                  {c.ceoSignoff && (
+                    <p className="text-base text-brand-muted">{c.ceoSignoff}</p>
+                  )}
+                  {c.ceoName && (
+                    <p className="mt-2 font-serif text-3xl leading-tight text-brand-forest italic">
+                      {c.ceoName}
+                    </p>
+                  )}
+                  {c.ceoRole && (
+                    <p className="mt-2 font-sans text-xs text-brand-muted">{c.ceoRole}</p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
