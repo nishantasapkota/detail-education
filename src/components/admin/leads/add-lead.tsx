@@ -8,12 +8,23 @@ import { toast } from "sonner"
 import { createLeadAction } from "@/app/admin/leads/actions"
 import { selectClass } from "@/components/admin/cms/field-input"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { LEAD_COUNTRIES, LEAD_SOURCES, LEAD_STUDY_LEVELS } from "@/lib/validations/lead"
+import {
+  LEAD_COUNTRIES,
+  LEAD_SOURCES,
+  LEAD_STUDY_LEVELS,
+} from "@/lib/validations/lead"
 
-/** Quick form for walk-ins and phone enquiries. */
+/** Quick dialog for walk-ins and phone enquiries. */
 export function AddLeadButton() {
   const [open, setOpen] = useState(false)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
@@ -29,37 +40,64 @@ export function AddLeadButton() {
         return
       }
       toast.success("Lead added")
+      setErrors({})
       setOpen(false)
       router.push(`/admin/leads/${res.data.id}`)
     })
 
-  const err = (k: string) => errors[k]?.[0] && <p className="text-xs text-destructive">{errors[k][0]}</p>
+  const err = (k: string) =>
+    errors[k]?.[0] && (
+      <p className="text-xs font-medium text-destructive">{errors[k][0]}</p>
+    )
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button className="cursor-pointer" onClick={() => setOpen(true)}>
         <Plus /> Add lead
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add a lead</DialogTitle>
+            <DialogTitle>Add a student lead</DialogTitle>
+            <DialogDescription>
+              Log a walk-in, phone enquiry or referral into the pipeline.
+            </DialogDescription>
           </DialogHeader>
           <form action={submit} className="grid gap-4" noValidate>
             <div className="grid gap-1.5">
               <Label htmlFor="l-name">Full name</Label>
-              <Input id="l-name" name="fullName" required aria-invalid={!!errors.fullName || undefined} />
+              <Input
+                id="l-name"
+                name="fullName"
+                className="h-9"
+                required
+                aria-invalid={!!errors.fullName || undefined}
+              />
               {err("fullName")}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="l-phone">Mobile (without +977)</Label>
-                <Input id="l-phone" name="phone" type="tel" inputMode="numeric" required aria-invalid={!!errors.phone || undefined} />
+                <Input
+                  id="l-phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  className="h-9"
+                  required
+                  aria-invalid={!!errors.phone || undefined}
+                />
                 {err("phone")}
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="l-email">Email (optional)</Label>
-                <Input id="l-email" name="email" type="email" aria-invalid={!!errors.email || undefined} />
+                <Input
+                  id="l-email"
+                  name="email"
+                  type="email"
+                  className="h-9"
+                  aria-invalid={!!errors.email || undefined}
+                />
                 {err("email")}
               </div>
             </div>
@@ -82,7 +120,12 @@ export function AddLeadButton() {
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="l-source">Source</Label>
-                <select id="l-source" name="source" defaultValue="walk-in" className={selectClass}>
+                <select
+                  id="l-source"
+                  name="source"
+                  defaultValue="walk-in"
+                  className={selectClass}
+                >
                   {LEAD_SOURCES.map((c) => (
                     <option key={c} value={c} className="capitalize">
                       {c}
@@ -92,10 +135,15 @@ export function AddLeadButton() {
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="cursor-pointer"
+                onClick={() => setOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" className="cursor-pointer" disabled={pending}>
                 {pending ? "Adding…" : "Add lead"}
               </Button>
             </DialogFooter>

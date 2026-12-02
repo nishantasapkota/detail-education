@@ -14,7 +14,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   admin: "Everything, including staff accounts and business settings.",
-  counsellor: "Leads, applications, appointments, events and testimonials.",
+  counsellor: "Leads, events, testimonials and media.",
   writer: "Journal, pages, destinations, courses, services and media.",
 }
 

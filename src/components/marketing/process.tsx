@@ -1,7 +1,13 @@
 import { Reveal } from "@/components/motion/reveal"
-import type { HomeContent, Service } from "@/services/content.service"
+import type { HomeContent, ProcessStep } from "@/services/content.service"
 
-export function Process({ content: c, steps }: { content: HomeContent; steps: Service[] }) {
+export function Process({
+  content: c,
+  steps,
+}: {
+  content: HomeContent
+  steps: ProcessStep[]
+}) {
   return (
     <section id="process" className="scroll-mt-20 bg-white py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
@@ -18,7 +24,15 @@ export function Process({ content: c, steps }: { content: HomeContent; steps: Se
                   preserveAspectRatio="none"
                   className="pointer-events-none absolute -inset-x-3 -inset-y-1.5 h-[calc(100%+12px)] w-[calc(100%+24px)] animate-breathe text-brand-gold motion-reduce:animate-none"
                 >
-                  <ellipse cx="120" cy="30" rx="114" ry="24" stroke="currentColor" strokeDasharray="5 3" strokeWidth="1.8" />
+                  <ellipse
+                    cx="120"
+                    cy="30"
+                    rx="114"
+                    ry="24"
+                    stroke="currentColor"
+                    strokeDasharray="5 3"
+                    strokeWidth="1.8"
+                  />
                 </svg>
               </span>
             )}{" "}
@@ -44,8 +58,12 @@ export function Process({ content: c, steps }: { content: HomeContent; steps: Se
                   {s.stage}
                 </span>
               </div>
-              <h3 className="text-sm font-bold text-brand-forest transition-colors group-hover:text-amber-700">{s.title}</h3>
-              <p className="text-xs leading-relaxed text-gray-500 transition-colors group-hover:text-gray-700">{s.summary}</p>
+              <h3 className="text-sm font-bold text-brand-forest transition-colors group-hover:text-amber-700">
+                {s.title}
+              </h3>
+              <p className="text-xs leading-relaxed text-gray-500 transition-colors group-hover:text-gray-700">
+                {s.summary}
+              </p>
               {s.linkLabel && (
                 <span className="block pt-2 text-[11px] font-medium text-brand-gold transition-transform duration-300 group-hover:translate-x-1.5">
                   {s.linkLabel} →

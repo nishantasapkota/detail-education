@@ -8,7 +8,9 @@ import { PageSkeleton } from "@/components/admin/page-parts"
 import { AdminSidebar } from "@/components/admin/sidebar"
 import { AdminTopbar } from "@/components/admin/topbar"
 import { ROUTES } from "@/config/site"
+import { can } from "@/lib/auth/roles"
 import { getCurrentUser } from "@/lib/auth/session"
+import { countNewLeads } from "@/services/lead.service"
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Detail admin" },
@@ -21,8 +23,12 @@ export const metadata: Metadata = {
  */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-dvh overflow-hidden bg-muted/40">
-      <Suspense fallback={<aside className="hidden w-64 shrink-0 bg-brand-forest-dark lg:block" />}>
+    <div className="admin-theme flex h-dvh overflow-hidden bg-background text-foreground">
+      <Suspense
+        fallback={
+          <aside className="hidden w-64 shrink-0 bg-brand-forest-dark lg:block" />
+        }
+      >
         <Chrome>{children}</Chrome>
       </Suspense>
     </div>
@@ -33,11 +39,19 @@ async function Chrome({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
   if (!user) redirect(ROUTES.login)
 
+  const newLeads = can(user.role, "leads.manage")
+    ? await countNewLeads().catch(() => 0)
+    : 0
+  const badges = { newLeads }
+
   return (
     <>
-      <AdminSidebar role={user.role} />
+      <AdminSidebar role={user.role} badges={badges} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <AdminTopbar user={{ name: user.name, email: user.email, role: user.role }} />
+        <AdminTopbar
+          user={{ name: user.name, email: user.email, role: user.role }}
+          badges={badges}
+        />
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
             <Suspense fallback={<PageSkeleton />}>{children}</Suspense>

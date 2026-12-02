@@ -27,6 +27,19 @@ export const imageUrl = () =>
     .transform((v) => v || null)
     .nullable()
 
+/** A Cloudinary video URL picked from the media library. */
+export const videoUrl = () =>
+  z
+    .string()
+    .trim()
+    .max(1024)
+    .refine(
+      (v) => v === "" || /^https:\/\/res\.cloudinary\.com\//.test(v),
+      "Pick or upload a video from the media library"
+    )
+    .transform((v) => v || null)
+    .nullable()
+
 export const optionalText = (max: number) =>
   z
     .string()
@@ -42,7 +55,16 @@ export const order = () => z.coerce.number().int().min(0).max(9999)
 
 /** Date/datetime inputs send strings; store real Dates. */
 export const dateField = () =>
-  z.union([z.date(), z.string().min(1)]).transform((v) => new Date(v)).pipe(z.date())
+  z
+    .union([z.date(), z.string().min(1)])
+    .transform((v) => new Date(v))
+    .pipe(z.date())
 
-export const toOptions = <T extends string>(values: readonly T[], labels?: Record<T, string>) =>
-  values.map((v) => ({ value: v, label: labels?.[v] ?? v.charAt(0).toUpperCase() + v.slice(1) }))
+export const toOptions = <T extends string>(
+  values: readonly T[],
+  labels?: Record<T, string>
+) =>
+  values.map((v) => ({
+    value: v,
+    label: labels?.[v] ?? v.charAt(0).toUpperCase() + v.slice(1),
+  }))

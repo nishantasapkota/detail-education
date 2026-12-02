@@ -4,6 +4,7 @@ import { Consultation } from "@/components/marketing/consultation"
 import { DocumentationTimeline } from "@/components/marketing/documentation-timeline"
 import { Destinations } from "@/components/marketing/destinations"
 import { EligibilityQuiz } from "@/components/marketing/eligibility-quiz"
+import { EventsSection } from "@/components/marketing/events-section"
 import { Hero } from "@/components/marketing/hero"
 import { Journal } from "@/components/marketing/journal"
 import { PartnerMarquee } from "@/components/marketing/partner-marquee"
@@ -17,12 +18,13 @@ import { ScrollProgress } from "@/components/motion/scroll-progress"
 import {
   getArticles,
   getBusiness,
-  getCourses,
   getDocumentationTimelines,
   getFeaturedTeamMember,
   getHomeContent,
+  getHomeEvents,
   getPartners,
-  getServices,
+  getProcessSteps,
+  getTestPrepCourses,
   getTestimonials,
   getVisaSuccesses,
 } from "@/services/content.service"
@@ -37,25 +39,27 @@ export default async function HomePage() {
   const [
     content,
     business,
-    services,
-    courses,
+    processSteps,
+    testPrepCourses,
     testimonials,
     member,
     articles,
     partners,
     visas,
     documentationTimelines,
+    events,
   ] = await Promise.all([
     getHomeContent(),
     getBusiness(),
-    getServices(),
-    getCourses(),
+    getProcessSteps(),
+    getTestPrepCourses(),
     getTestimonials(),
     getFeaturedTeamMember(),
     getArticles({ limit: 3, featuredFirst: true }),
     getPartners(),
     getVisaSuccesses(),
     getDocumentationTimelines(),
+    getHomeEvents(3),
   ])
 
   return (
@@ -74,9 +78,9 @@ export default async function HomePage() {
       {documentationTimelines.length > 0 && (
         <DocumentationTimeline countries={documentationTimelines} />
       )}
-      <Process content={content} steps={services} />
+      <Process content={content} steps={processSteps} />
       <Philosophy content={content} member={member} />
-      <TestPrep content={content} courses={courses} />
+      <TestPrep content={content} courses={testPrepCourses} />
       {visas.length > 0 && (
         <VisaGallery
           kicker={content.visasKicker}
@@ -93,6 +97,7 @@ export default async function HomePage() {
           items={testimonials}
         />
       )}
+      <EventsSection events={events} />
       <Consultation content={content} business={business} />
       <EligibilityQuiz whatsappUrl={business.whatsappUrl} />
     </>

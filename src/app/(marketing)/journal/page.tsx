@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { JournalGrid } from "@/components/journal/journal-grid"
+import { Reveal } from "@/components/motion/reveal"
 import {
   getHomeContent,
   getInitialJournalDirectoryPage,
@@ -21,7 +22,7 @@ export default async function JournalPage() {
   return (
     <div className="bg-brand-cream/60">
       <header className="bg-brand-forest pt-20 pb-16 text-white">
-        <div className="mx-auto max-w-7xl px-6 lg:px-12">
+        <Reveal stagger={0.08} y={20} className="mx-auto max-w-7xl px-6 lg:px-12">
           <span className="mb-3 block text-[11px] font-semibold tracking-wider text-brand-gold uppercase">
             {content.journalKicker}
           </span>
@@ -29,7 +30,7 @@ export default async function JournalPage() {
             {content.journalTitle}
           </h1>
           <p className="mt-4 max-w-2xl text-emerald-100/80">{content.journalIntro}</p>
-        </div>
+        </Reveal>
       </header>
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-12">
         {initialData.total === 0 ? (

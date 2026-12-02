@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { GoldButton } from "@/components/marketing/gold-button"
 import { WhatsAppIcon } from "@/components/marketing/whatsapp-icon"
+import { Reveal } from "@/components/motion/reveal"
 import { MediaImage } from "@/components/ui/media-image"
 import type { AboutContent, BusinessContent } from "@/services/content.service"
 
@@ -67,25 +68,32 @@ export function AboutHero({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_30%,rgb(227_157_72/0.14)_0%,transparent_55%)]"
       />
       <div className="relative mx-auto max-w-7xl px-6 pt-10 lg:px-12">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2.5 text-sm text-emerald-100/70"
-        >
-          <Link
-            href="/"
-            aria-label="Home"
-            className="inline-flex rounded transition-colors hover:text-white"
+        <Reveal y={12}>
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2.5 text-sm text-emerald-100/70"
           >
-            <House aria-hidden className="size-[18px]" strokeWidth={1.8} />
-          </Link>
-          <ChevronRight aria-hidden className="size-3.5" />
-          <span aria-current="page" className="font-semibold text-[#F5F1E8]">
-            About us
-          </span>
-        </nav>
+            <Link
+              href="/"
+              aria-label="Home"
+              className="inline-flex rounded transition-colors hover:text-white"
+            >
+              <House aria-hidden className="size-[18px]" strokeWidth={1.8} />
+            </Link>
+            <ChevronRight aria-hidden className="size-3.5" />
+            <span aria-current="page" className="font-semibold text-[#F5F1E8]">
+              About us
+            </span>
+          </nav>
+        </Reveal>
 
         <div className="mt-10 flex flex-wrap items-end gap-x-12 gap-y-8">
-          <div className="min-w-0 flex-[1_1_500px] pb-12 lg:pb-[88px]">
+          <Reveal
+            stagger={0.09}
+            y={24}
+            delay={0.06}
+            className="min-w-0 flex-[1_1_500px] pb-12 lg:pb-[88px]"
+          >
             {c.heroBadge && (
               <p className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-[18px] py-2 text-sm font-medium text-[#f0c78f]">
                 <Sparkle
@@ -114,10 +122,10 @@ export function AboutHero({
                 Meet the team
               </Link>
             </div>
-          </div>
+          </Reveal>
 
           {/* The stage keeps the composition at 540 × 600 and scales down on phones. */}
-          <div className="flex min-w-0 flex-[1_1_460px] justify-center">
+          <Reveal y={28} delay={0.18} className="flex min-w-0 flex-[1_1_460px] justify-center">
             <div className="relative -my-[120px] h-[600px] w-[540px] shrink-0 scale-[0.6] sm:my-0 sm:scale-100">
               <div
                 aria-hidden
@@ -129,7 +137,7 @@ export function AboutHero({
               />
               <div
                 aria-hidden
-                className="absolute top-[380px] left-[120px] size-[150px] rounded-full border-[1.5px] border-brand-gold/55"
+                className="absolute top-[380px] left-[120px] size-[150px] animate-breathe rounded-full border-[1.5px] border-brand-gold/55 motion-reduce:animate-none"
               />
               <svg
                 aria-hidden
@@ -145,6 +153,7 @@ export function AboutHero({
                   strokeWidth="2"
                   strokeDasharray="5 7"
                   strokeLinecap="round"
+                  className="animate-flight-route motion-reduce:animate-none"
                 />
                 <g transform="translate(186 6) rotate(-18)">
                   <path d="M0 18 L36 0 L22 34 L16 22 Z" fill="#f5f1e8" />
@@ -226,7 +235,7 @@ export function AboutHero({
               </div>
 
               {c.heroNote && (
-                <p className="absolute right-0 bottom-[60px] z-30 flex max-w-[220px] items-center gap-2.5 rounded-[14px] border border-white/15 bg-brand-forest px-4 py-3 text-[13px] leading-snug shadow-[0_18px_40px_-16px_rgb(0_0_0/0.55)]">
+                <p className="absolute right-0 bottom-[60px] z-30 flex max-w-[220px] animate-float items-center gap-2.5 rounded-[14px] border border-white/15 bg-brand-forest px-4 py-3 text-[13px] leading-snug shadow-[0_18px_40px_-16px_rgb(0_0_0/0.55)] motion-reduce:animate-none">
                   <span
                     aria-hidden
                     className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold"
@@ -237,7 +246,7 @@ export function AboutHero({
                 </p>
               )}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

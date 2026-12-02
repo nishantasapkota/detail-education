@@ -13,6 +13,7 @@ const destinationSchema = new Schema(
     kicker: { type: String, default: "" },
     meta: { type: String, default: null },
     body: { type: String, default: "" },
+    details: { type: String, default: "" },
     chips: { type: [String], default: [] },
     intakes: { type: [String], default: [] },
     cta: { type: String, default: "Explore Programs" },
@@ -20,6 +21,8 @@ const destinationSchema = new Schema(
     imageAlt: { type: String, default: "" },
     order: { type: Number, default: 0 },
     published: { type: Boolean, default: true },
+    seoTitle: { type: String, default: null },
+    seoDescription: { type: String, default: null },
   },
   { timestamps: true }
 )

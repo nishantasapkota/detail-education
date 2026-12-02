@@ -16,10 +16,10 @@ export function Logo({ className = "", priority = false }: LogoProps) {
       <Image
         src="/images/detail-education-consultancy-logo.png"
         alt="Detail Education Consultancy"
-        width={192}
-        height={96}
+        width={934}
+        height={460}
         priority={priority}
-        className="h-auto w-36 sm:w-40"
+        className="h-auto w-32 sm:w-36"
       />
     </Link>
   )

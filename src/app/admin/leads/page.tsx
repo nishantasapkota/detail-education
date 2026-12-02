@@ -1,19 +1,22 @@
+import { Inbox, UserCheck } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
 import { AddLeadButton } from "@/components/admin/leads/add-lead"
+import { LeadsTable } from "@/components/admin/leads/leads-table"
 import { ListToolbar } from "@/components/admin/list-toolbar"
+import { groupTabsForPath } from "@/components/admin/nav"
 import {
   EmptyState,
-  formatDate,
   PageHeader,
   Panel,
-  StatusPill,
+  SectionTabs,
 } from "@/components/admin/page-parts"
 import { Pagination } from "@/components/admin/pagination"
+import { buttonVariants } from "@/components/ui/button"
 import { requireUserOrRedirect } from "@/lib/auth/session"
-import { LEAD_STATUSES } from "@/lib/validations/lead"
 import { cn } from "@/lib/utils"
+import { LEAD_STATUSES } from "@/lib/validations/lead"
 import { listLeads } from "@/services/lead.service"
 
 export const metadata: Metadata = { title: "Leads" }
@@ -30,6 +33,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
     page: Number(first(sp.page)) || 1,
   }
   const data = await listLeads({ ...query, userId: user.id })
+  const tabs = groupTabsForPath("/admin/leads", user.role)
 
   const tabHref = (status?: string) => {
     const p = new URLSearchParams()
@@ -38,6 +42,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
     if (query.mine) p.set("mine", "1")
     return `/admin/leads${p.size ? `?${p}` : ""}`
   }
+
   const mineHref = () => {
     const p = new URLSearchParams()
     if (query.status) p.set("status", query.status)
@@ -46,16 +51,26 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
     return `/admin/leads${p.size ? `?${p}` : ""}`
   }
 
+  const isFiltered = Boolean(query.q || query.status || query.mine)
+
   return (
     <>
       <PageHeader
         title="Leads"
-        description="Consultation requests from the website, plus walk-ins and calls your team adds."
+        description="Consultation requests from the website, quiz submissions, walk-ins and calls."
+        badge={
+          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+            {data.all}
+          </span>
+        }
         actions={<AddLeadButton />}
       />
 
-      <Panel>
-        <div className="flex flex-wrap items-center gap-1 border-b px-3 pt-3">
+      <SectionTabs items={tabs} activeHref="/admin/leads" />
+
+      <Panel className="overflow-hidden">
+        {/* Stage filter strip */}
+        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border/80 px-3 pt-2.5">
           {[
             { id: undefined, label: "All", n: data.all },
             ...LEAD_STATUSES.map((s) => ({ id: s, label: s, n: data.byStatus[s] })),
@@ -67,90 +82,72 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                 href={tabHref(t.id)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex items-center gap-1.5 border-b-2 px-3 pb-2.5 text-sm capitalize",
+                  "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 pb-2.5 text-sm whitespace-nowrap capitalize transition-colors",
                   active
-                    ? "border-brand-gold font-medium"
+                    ? "border-brand-forest-mid font-medium text-foreground dark:border-brand-gold"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 )}
               >
                 {t.label}
-                <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums">
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.2 text-[11px] tabular-nums",
+                    active
+                      ? "bg-brand-forest/10 font-medium text-brand-forest dark:bg-brand-gold/20 dark:text-brand-gold"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
                   {t.n}
                 </span>
               </Link>
             )
           })}
-          <Link
-            href={mineHref()}
-            className={cn(
-              "mb-2 ml-auto rounded-full border px-3 py-1 text-xs",
-              query.mine
-                ? "border-brand-forest bg-brand-forest text-white"
-                : "hover:bg-muted"
-            )}
-          >
-            Assigned to me
-          </Link>
         </div>
-        <ListToolbar placeholder="Search name, phone or email" />
+
+        <ListToolbar
+          placeholder="Search student name, phone or email…"
+          extra={
+            <Link
+              href={mineHref()}
+              className={cn(
+                "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors",
+                query.mine
+                  ? "border-brand-forest bg-brand-forest text-white dark:border-brand-gold dark:bg-brand-gold dark:text-brand-forest"
+                  : "border-border bg-card text-foreground hover:bg-muted"
+              )}
+            >
+              <UserCheck className="size-3.5" />
+              Assigned to me
+            </Link>
+          }
+        />
 
         {data.items.length === 0 ? (
           <EmptyState
-            title={
-              query.q || query.status || query.mine ? "No leads match" : "No leads yet"
+            icon={Inbox}
+            title={isFiltered ? "No leads match these filters" : "No leads yet"}
+            description={
+              isFiltered
+                ? "Try clearing your search, stage tab or assignment filter."
+                : "New consultation requests and contact messages from the website land here."
             }
-            description="New consultation requests and contact messages from the website land here."
+            action={
+              isFiltered ? (
+                <Link
+                  href="/admin/leads"
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  Clear filters
+                </Link>
+              ) : (
+                <AddLeadButton />
+              )
+            }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-2.5 font-medium">Student</th>
-                  <th className="px-4 py-2.5 font-medium">Interested in</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5 font-medium">Counsellor</th>
-                  <th className="px-4 py-2.5 font-medium">Received</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((lead) => (
-                  <tr key={lead.id} className="border-b last:border-0 hover:bg-muted/50">
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/admin/leads/${lead.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {lead.fullName}
-                      </Link>
-                      {(lead.phone || lead.email) && (
-                        <span className="block text-xs text-muted-foreground">
-                          {lead.phone || lead.email}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {lead.country}
-                      <span className="block text-xs text-muted-foreground">
-                        {lead.studyLevel}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusPill status={lead.status} />
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {lead.assignedName ?? "Unassigned"}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                      {formatDate(lead.createdAt)}
-                      <span className="block text-xs capitalize">{lead.source}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <LeadsTable items={data.items} />
         )}
+
         <Pagination
           basePath="/admin/leads"
           params={{

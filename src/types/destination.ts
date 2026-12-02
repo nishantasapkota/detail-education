@@ -11,13 +11,20 @@ export type DestinationDTO = {
   kicker: string
   meta: string | null
   body: string
+  details: string
   chips: string[]
   intakes: string[]
   cta: string
   image: string | null
   imageAlt: string
+  seoTitle: string | null
+  seoDescription: string | null
 }
 
-export type DestinationTab = { id: "all" | DestinationCategory; label: string; count: number }
+export type DestinationTab = {
+  id: "all" | DestinationCategory
+  label: string
+  count: number
+}
 
 export type DestinationList = { tabs: DestinationTab[]; items: DestinationDTO[] }

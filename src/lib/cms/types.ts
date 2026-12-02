@@ -33,17 +33,35 @@ export type Field =
   | (Base & { type: "boolean" })
   /** Picks or uploads an image from the media library; stores its URL. */
   | (Base & { type: "image" })
+  /** Picks or uploads a Cloudinary video from the media library; stores its URL. */
+  | (Base & { type: "video" })
   /** A list of short strings (chips, bullet points). */
   | (Base & { type: "list"; placeholder?: string; max?: number })
   /** A list of small items, each with its own text fields (stats, points…). */
-  | (Base & { type: "repeater"; itemLabel: string; max?: number; fields: RepeaterSubField[] })
+  | (Base & {
+      type: "repeater"
+      itemLabel: string
+      max?: number
+      fields: RepeaterSubField[]
+    })
 
-export type RepeaterSubField = { name: string; label: string; type: "text" | "textarea"; wide?: boolean }
+export type RepeaterSubField = {
+  name: string
+  label: string
+  type: "text" | "textarea"
+  wide?: boolean
+}
 
 export type FieldSection = { title: string; description?: string; fields: Field[] }
 
-export type ColumnKind = "text" | "title" | "badge" | "image" | "date" | "boolean" | "list" | "number"
-export type Column = { name: string; label: string; kind?: ColumnKind; className?: string }
+export type ColumnKind =
+  "text" | "title" | "badge" | "image" | "date" | "boolean" | "list" | "number"
+export type Column = {
+  name: string
+  label: string
+  kind?: ColumnKind
+  className?: string
+}
 
 export type ResourceDef<S extends z.ZodObject = z.ZodObject> = {
   /** URL segment under /admin and registry key. */

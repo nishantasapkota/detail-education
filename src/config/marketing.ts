@@ -4,12 +4,14 @@
  */
 
 export const NAV_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/destinations", label: "Destinations" },
   { href: "/services", label: "Services" },
-  { href: "/about", label: "About" },
   { href: "/courses", label: "Courses" },
   { href: "/journal", label: "Journal" },
   { href: "/success-stories", label: "Stories" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ] as const
 
 /**

@@ -3,6 +3,7 @@ import { ArrowUpRight, Clock3, Mail, MapPin, Phone } from "lucide-react"
 
 import { ContactMessageForm } from "@/components/marketing/contact-message-form"
 import { MarketingPageHero } from "@/components/marketing/page-hero"
+import { Reveal } from "@/components/motion/reveal"
 import { getBusiness } from "@/services/content.service"
 
 export const metadata: Metadata = {
@@ -47,7 +48,7 @@ export default async function ContactPage() {
       <section className="bg-brand-cream/60 py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-            <div className="py-2 lg:py-8">
+            <Reveal y={24} className="py-2 lg:py-8">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
                 Start a conversation
               </p>
@@ -121,9 +122,13 @@ export default async function ContactPage() {
                 Message us on WhatsApp
                 <ArrowUpRight aria-hidden className="size-4" />
               </a>
-            </div>
+            </Reveal>
 
-            <div className="rounded-3xl border border-brand-border bg-white p-6 shadow-[0_18px_60px_-40px_rgba(25,54,42,0.35)] sm:p-9 lg:p-10">
+            <Reveal
+              delay={0.12}
+              y={24}
+              className="rounded-3xl border border-brand-border bg-white p-6 shadow-[0_18px_60px_-40px_rgba(25,54,42,0.35)] sm:p-9 lg:p-10"
+            >
               <div className="mb-7 flex items-start justify-between gap-4 border-b border-brand-border pb-6">
                 <div>
                   <p className="text-[10px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
@@ -138,11 +143,11 @@ export default async function ContactPage() {
                 </span>
               </div>
               <ContactMessageForm />
-            </div>
+            </Reveal>
           </div>
 
           <div className="mt-20 border-t border-brand-forest/10 pt-14 lg:mt-24 lg:pt-16">
-            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <Reveal y={20} className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
                   Visit or reach us
@@ -155,10 +160,10 @@ export default async function ContactPage() {
                 Meet our counsellors in Kathmandu, Belbari or Pathari. Maps and branch
                 details are below.
               </p>
-            </div>
+            </Reveal>
 
             {branches.length > 0 ? (
-              <div className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <Reveal stagger={0.09} y={26} className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {branches.map((office) => {
                   const phones = splitContactValues(office.phones)
                   const emails = splitContactValues(office.emails)
@@ -248,7 +253,7 @@ export default async function ContactPage() {
                     </article>
                   )
                 })}
-              </div>
+              </Reveal>
             ) : (
               <p className="rounded-3xl border border-brand-border bg-white px-6 py-10 text-center text-sm text-brand-muted">
                 Office locations will be listed here soon. Contact our team on WhatsApp

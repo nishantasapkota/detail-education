@@ -28,7 +28,8 @@ export const destinationSchema = z.object({
   coords: z.string().max(40),
   kicker: z.string().max(60),
   meta: z.string().max(40).nullish(),
-  body: z.string().max(240),
+  body: z.string().max(320).default(""),
+  details: z.string().max(50_000).default(""),
   chips: z.array(z.string().max(30)).max(4),
   intakes: z.array(z.string().trim().min(1).max(30)).max(8).default([]),
   cta: z.string().max(40),
@@ -37,5 +38,7 @@ export const destinationSchema = z.object({
   imageAlt: z.string().max(120).default(""),
   order: z.number().int().default(0),
   published: z.boolean().default(true),
+  seoTitle: z.string().max(70).nullish(),
+  seoDescription: z.string().max(160).nullish(),
 })
 export type DestinationInput = z.input<typeof destinationSchema>

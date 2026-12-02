@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/reveal"
 import { MediaImage } from "@/components/ui/media-image"
 import type { Partner } from "@/services/content.service"
 
@@ -13,14 +14,14 @@ export function PartnerMarquee({ kicker, title, partners }: { kicker: string; ti
 
   return (
     <section aria-labelledby="partners-title" className="border-b border-gray-100 bg-white py-14">
-      <div className="mx-auto mb-8 max-w-7xl px-6 text-center lg:px-12">
+      <Reveal y={20} className="mx-auto mb-8 max-w-7xl px-6 text-center lg:px-12">
         <span className="mb-2 block text-[11px] font-semibold tracking-wider text-brand-gold uppercase">{kicker}</span>
         <h2 id="partners-title" className="font-serif text-2xl font-normal tracking-tight text-brand-forest sm:text-3xl">
           {title}
         </h2>
-      </div>
+      </Reveal>
 
-      <div className="group relative overflow-hidden motion-reduce:overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+      <Reveal delay={0.1} y={16} className="group relative overflow-hidden motion-reduce:overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
         <ul
           className="flex w-max animate-marquee items-center group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none"
           style={{ animationDuration: duration }}
@@ -33,7 +34,7 @@ export function PartnerMarquee({ kicker, title, partners }: { kicker: string; ti
             ))
           )}
         </ul>
-      </div>
+      </Reveal>
     </section>
   )
 }

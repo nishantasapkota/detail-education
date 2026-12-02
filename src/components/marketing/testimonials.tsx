@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { gsap, REDUCED_MOTION, useGSAP } from "@/components/motion/gsap"
 import { Reveal } from "@/components/motion/reveal"
 import { MediaImage } from "@/components/ui/media-image"
 import { cn } from "@/lib/utils"
@@ -14,6 +15,40 @@ export function Testimonials({ kicker, title, items }: { kicker: string; title: 
   const [index, setIndex] = useState(0)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(false)
+
+  useGSAP(
+    () => {
+      const track = trackRef.current
+      if (!track || window.matchMedia(REDUCED_MOTION).matches) return
+
+      const cards = Array.from(track.querySelectorAll("[data-testimonial-card]"))
+      if (cards.length === 0) return
+
+      gsap.set(cards, { autoAlpha: 0, y: 26 })
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return
+          observer.disconnect()
+          if (entry.boundingClientRect.bottom < 0) {
+            gsap.set(cards, { autoAlpha: 1, y: 0, clearProps: "transform" })
+            return
+          }
+          gsap.to(cards, {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.75,
+            ease: "power3.out",
+            stagger: 0.08,
+            clearProps: "transform",
+          })
+        },
+        { rootMargin: "100000px 0px -12% 0px" }
+      )
+      observer.observe(track)
+      return () => observer.disconnect()
+    },
+    { scope: trackRef }
+  )
 
   const sync = useCallback(() => {
     const track = trackRef.current
@@ -88,6 +123,7 @@ export function Testimonials({ kicker, title, items }: { kicker: string; title: 
           {items.map((t) => (
             <figure
               key={t.id}
+              data-testimonial-card
               className="flex w-[88vw] shrink-0 snap-start flex-col justify-between rounded-2xl border border-gray-100 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:w-[360px] lg:w-[380px]"
             >
               <div>

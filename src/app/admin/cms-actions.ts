@@ -1,6 +1,6 @@
 "use server"
 
-import { updateTag } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 
 import { runAction } from "@/lib/api/action"
 import { AppError } from "@/lib/api/errors"
@@ -20,6 +20,7 @@ function resolve(key: string): ResourceDef {
 
 function refresh(def: ResourceDef) {
   for (const tag of def.cacheTags) updateTag(tag)
+  revalidatePath(`/admin/${def.key}`)
 }
 
 const titleOf = (def: ResourceDef, doc: Record<string, unknown>) =>

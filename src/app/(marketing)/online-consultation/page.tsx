@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { IntakePanel } from "@/components/marketing/intake-panel"
 import { MarketingPageHero } from "@/components/marketing/page-hero"
+import { Reveal } from "@/components/motion/reveal"
 
 export const metadata: Metadata = {
   title: "Free study abroad consultation",
@@ -22,7 +23,7 @@ export default function OnlineConsultationPage() {
         description="Meet online or in our Kathmandu office to talk about your goals, options and the questions your family is weighing."
       />
       <section className="bg-white py-14 lg:py-20">
-        <div className="mx-auto grid max-w-7xl gap-5 px-6 md:grid-cols-3 lg:px-12">
+        <Reveal stagger={0.09} y={22} className="mx-auto grid max-w-7xl gap-5 px-6 md:grid-cols-3 lg:px-12">
           {[
             [
               "01",
@@ -42,14 +43,14 @@ export default function OnlineConsultationPage() {
           ].map(([number, title, body]) => (
             <article
               key={number}
-              className="rounded-2xl border border-brand-border bg-brand-cream/60 p-6"
+              className="rounded-2xl border border-brand-border bg-brand-cream/60 p-6 transition-colors duration-200 hover:border-brand-gold/50"
             >
               <span className="font-mono text-xs text-amber-700">{number}</span>
               <h2 className="mt-4 font-serif text-2xl text-brand-forest">{title}</h2>
               <p className="mt-3 text-sm leading-relaxed text-brand-muted">{body}</p>
             </article>
           ))}
-        </div>
+        </Reveal>
       </section>
       <IntakePanel
         eyebrow="Arrange a session"

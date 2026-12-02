@@ -5,6 +5,7 @@ import { ChevronDown, SlidersHorizontal } from "lucide-react"
 
 import { DestinationCard } from "@/components/marketing/destination-card"
 import { gsap, REDUCED_MOTION, useGSAP } from "@/components/motion/gsap"
+import { Reveal } from "@/components/motion/reveal"
 import { cn } from "@/lib/utils"
 import type { DestinationDTO, DestinationTab } from "@/types/destination"
 
@@ -149,7 +150,7 @@ export function DestinationTabs({
 
   return (
     <>
-      <div className="mb-12 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <Reveal y={22} className="mb-12 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <div>
           <h2 className="font-serif text-4xl leading-[1.1] font-bold tracking-tight text-gray-900 sm:text-5xl lg:text-[56px]">
             {heading.title} {heading.accent && <span className="font-normal text-amber-700 italic">{heading.accent}</span>}
@@ -265,7 +266,7 @@ export function DestinationTabs({
             ))}
           </div>
         </div>
-      </div>
+      </Reveal>
 
       <div
         ref={rowRef}

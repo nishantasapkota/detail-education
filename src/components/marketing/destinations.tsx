@@ -12,12 +12,12 @@ export async function Destinations({ content: c }: { content: HomeContent }) {
   return (
     <section id="destinations" className="scroll-mt-20 bg-brand-cream/60 py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="mb-4 flex items-center gap-3">
+        <Reveal y={18} className="mb-4 flex items-center gap-3">
           <span className="inline-block rounded-full border border-amber-600/40 bg-amber-50/50 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-800 uppercase">
             Curated destinations
           </span>
           <span className="text-xs font-medium text-gray-400">/ Portfolio 2026/27</span>
-        </div>
+        </Reveal>
 
         <DestinationTabs tabs={tabs} destinations={items} heading={{ title: c.destTitle, accent: c.destTitleAccent, intro: c.destIntro }} />
 

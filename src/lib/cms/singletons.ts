@@ -122,7 +122,7 @@ export const home = defineSingleton({
     },
     {
       title: "Process",
-      description: "The steps themselves are edited under Services.",
+      description: "The steps themselves are edited under Process steps.",
       fields: [
         { type: "text", name: "processTitleBefore", label: "Heading start" },
         { type: "text", name: "processTitleHighlight", label: "Circled words" },

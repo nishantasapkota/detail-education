@@ -5,6 +5,8 @@ import { Search, X } from "lucide-react"
 
 import { ArticleCard } from "@/components/marketing/journal"
 import { DirectoryPagination } from "@/components/marketing/directory-pagination"
+import { Reveal } from "@/components/motion/reveal"
+import { useStaggerReveal } from "@/components/motion/use-stagger-reveal"
 import { cn } from "@/lib/utils"
 import type { ApiResponse } from "@/types/api"
 import type { JournalDirectoryPage } from "@/types/journal"
@@ -20,6 +22,9 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
   const [isLoading, setIsLoading] = useState(false)
   const [requestError, setRequestError] = useState(false)
   const skipInitialRequest = useRef(true)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const gridKey = data.items.map((item) => item.slug).join(",")
+  useStaggerReveal(gridRef, gridKey)
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -77,7 +82,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
 
   return (
     <>
-      <div className="mb-8 rounded-3xl border border-brand-border bg-white p-5 sm:p-6">
+      <Reveal y={18} className="mb-8 rounded-3xl border border-brand-border bg-white p-5 sm:p-6">
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(12rem,0.35fr)]">
           <div>
             <label
@@ -213,7 +218,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
             </button>
           )}
         </div>
-      </div>
+      </Reveal>
 
       {requestError ? (
         <div
@@ -238,6 +243,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
         </div>
       ) : (
         <div
+          ref={gridRef}
           aria-busy={isLoading}
           className={cn(
             "grid gap-8 transition-opacity sm:grid-cols-2 lg:grid-cols-3",

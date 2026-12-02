@@ -27,11 +27,14 @@ function toDTO(d: Record<string, unknown>): DestinationDTO {
     kicker: parsed.kicker,
     meta: parsed.meta ?? null,
     body: parsed.body,
+    details: parsed.details,
     chips: parsed.chips,
     intakes: parsed.intakes,
     cta: parsed.cta,
     image: parsed.image ?? null,
     imageAlt: parsed.imageAlt,
+    seoTitle: parsed.seoTitle ?? null,
+    seoDescription: parsed.seoDescription ?? null,
   }
 }
 
@@ -55,7 +58,9 @@ export async function getAllDestinations(): Promise<DestinationDTO[]> {
       .sort({ order: 1, name: 1 })
       .lean()
     if (docs.length === 0) {
-      console.warn("[destinations] collection is empty; using defaults. Run `pnpm db:seed`.")
+      console.warn(
+        "[destinations] collection is empty; using defaults. Run `pnpm db:seed`."
+      )
       return fallback()
     }
     return docs.map((d) => toDTO(d as unknown as Record<string, unknown>))
@@ -66,7 +71,9 @@ export async function getAllDestinations(): Promise<DestinationDTO[]> {
 }
 
 /** Destinations plus tab metadata (label + count), optionally filtered to one category. */
-export async function listDestinations(category?: DestinationCategory): Promise<DestinationList> {
+export async function listDestinations(
+  category?: DestinationCategory
+): Promise<DestinationList> {
   const all = await getAllDestinations()
   const tabs = [
     { id: "all" as const, label: "All Hubs", count: all.length },

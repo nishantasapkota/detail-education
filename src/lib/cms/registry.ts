@@ -4,9 +4,12 @@ import { destinations } from "@/lib/cms/resources/destinations"
 import { documentation } from "@/lib/cms/resources/documentation"
 import { events } from "@/lib/cms/resources/events"
 import { partners } from "@/lib/cms/resources/partners"
+import { processSteps } from "@/lib/cms/resources/process-steps"
 import { services } from "@/lib/cms/resources/services"
 import { team } from "@/lib/cms/resources/team"
+import { testPrep } from "@/lib/cms/resources/test-prep"
 import { testimonials } from "@/lib/cms/resources/testimonials"
+import { videoStories } from "@/lib/cms/resources/video-stories"
 import { visaSuccesses } from "@/lib/cms/resources/visa-successes"
 import type { ResourceDef } from "@/lib/cms/types"
 
@@ -16,11 +19,14 @@ export const RESOURCES = {
   documentation,
   articles,
   courses,
+  "test-prep": testPrep,
   services,
+  "process-steps": processSteps,
   testimonials,
   team,
   partners,
   visas: visaSuccesses,
+  "video-stories": videoStories,
   events,
 } satisfies Record<string, ResourceDef>
 

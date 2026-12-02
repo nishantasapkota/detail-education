@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { IntakePanel } from "@/components/marketing/intake-panel"
 import { MarketingPageHero } from "@/components/marketing/page-hero"
+import { Reveal } from "@/components/motion/reveal"
 
 export const metadata: Metadata = {
   title: "Start your study abroad application",
@@ -23,29 +24,31 @@ export default function OnlineApplicationPage() {
       />
       <section className="bg-white py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
-          <p className="max-w-2xl text-sm leading-relaxed text-brand-muted sm:text-base">
-            This first form connects you with a counsellor. Once you have discussed your
-            options, they’ll share a checklist and explain how to submit any private
-            documents securely.
-          </p>
-          <ol className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal y={18}>
+            <p className="max-w-2xl text-sm leading-relaxed text-brand-muted sm:text-base">
+              This first form connects you with a counsellor. Once you have discussed your
+              options, they’ll share a checklist and explain how to submit any private
+              documents securely.
+            </p>
+          </Reveal>
+          <Reveal stagger={0.08} y={22} className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               "Share your study level and preferred country",
               "Discuss suitable courses and universities",
               "Review deadlines and document requirements",
               "Prepare your application with your counsellor",
             ].map((step, index) => (
-              <li
+              <div
                 key={step}
-                className="rounded-2xl border border-brand-border bg-brand-cream/60 p-5"
+                className="rounded-2xl border border-brand-border bg-brand-cream/60 p-5 transition-colors duration-200 hover:border-brand-gold/50"
               >
                 <span className="font-mono text-xs text-amber-700">STEP {index + 1}</span>
                 <p className="mt-3 text-sm leading-relaxed font-medium text-brand-forest">
                   {step}
                 </p>
-              </li>
+              </div>
             ))}
-          </ol>
+          </Reveal>
         </div>
       </section>
       <IntakePanel

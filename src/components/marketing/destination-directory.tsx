@@ -1,10 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import { DirectoryPagination } from "@/components/marketing/directory-pagination"
+import { Reveal } from "@/components/motion/reveal"
+import { useStaggerReveal } from "@/components/motion/use-stagger-reveal"
 import { MediaImage } from "@/components/ui/media-image"
 import type { DestinationDTO, DestinationTab } from "@/types/destination"
 
@@ -38,6 +40,7 @@ export function DestinationDirectory({
   const [category, setCategory] = useState<DestinationTab["id"]>("all")
   const [selectedIntake, setSelectedIntake] = useState("all")
   const [page, setPage] = useState(1)
+  const gridRef = useRef<HTMLDivElement>(null)
 
   const intakeOptions = Array.from(
     new Set(
@@ -76,11 +79,13 @@ export function DestinationDirectory({
     firstIndex + PAGE_SIZE
   )
   const hasFilters = category !== "all" || selectedIntake !== "all"
+  const gridKey = visibleDestinations.map((d) => d.slug).join(",")
+  useStaggerReveal(gridRef, gridKey)
 
   return (
     <section id="destination-list" className="bg-brand-cream/60 py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Reveal y={20} className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
               Curated destinations
@@ -93,7 +98,7 @@ export function DestinationDirectory({
               your next step.
             </p>
           </div>
-        </div>
+        </Reveal>
 
         {destinations.length === 0 ? (
           <div className="rounded-3xl border border-brand-border bg-white p-8 text-center sm:p-12">
@@ -106,7 +111,7 @@ export function DestinationDirectory({
           </div>
         ) : (
           <>
-            <div className="mb-8 flex flex-col gap-5 rounded-2xl border border-brand-border bg-white p-5 sm:p-6 lg:flex-row lg:items-end lg:justify-between">
+            <Reveal y={18} delay={0.08} className="mb-8 flex flex-col gap-5 rounded-2xl border border-brand-border bg-white p-5 sm:p-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="min-w-0">
                 <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] text-brand-muted uppercase">
                   Filter by category
@@ -184,7 +189,7 @@ export function DestinationDirectory({
                   </button>
                 )}
               </div>
-            </div>
+            </Reveal>
 
             <div
               className="mb-4 flex justify-end text-xs text-brand-muted"
@@ -205,6 +210,7 @@ export function DestinationDirectory({
             ) : (
               <>
                 <div
+                  ref={gridRef}
                   aria-live="polite"
                   className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3"
                 >

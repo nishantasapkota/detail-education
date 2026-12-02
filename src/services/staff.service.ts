@@ -114,13 +114,18 @@ export async function deleteStaff(id: string, actorId: string) {
 /** Self-service: update own name and/or password (current password required). */
 export const accountSchema = z
   .object({
-    name: z.string().trim().min(2).max(60),
+    name: z.string().trim().min(2, "Name is too short").max(60),
     currentPassword: z.string().max(72).default(""),
     newPassword: z.union([z.literal(""), passwordSchema]).default(""),
+    confirmPassword: z.string().max(72).default(""),
   })
   .refine((d) => !d.newPassword || d.currentPassword, {
     path: ["currentPassword"],
     message: "Enter your current password to set a new one",
+  })
+  .refine((d) => !d.newPassword || !d.confirmPassword || d.newPassword === d.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
   })
 
 export async function updateOwnAccount(userId: string, input: unknown) {
@@ -130,10 +135,54 @@ export async function updateOwnAccount(userId: string, input: unknown) {
   if (!user) throw AppError.notFound("Account")
   user.name = data.name
   if (data.newPassword) {
-    const ok = user.passwordHash && (await bcrypt.compare(data.currentPassword, user.passwordHash))
-    if (!ok) throw new AppError("VALIDATION_ERROR", "Current password is wrong", { currentPassword: ["Wrong password"] })
+    if (data.confirmPassword && data.newPassword !== data.confirmPassword) {
+      throw new AppError("VALIDATION_ERROR", "Passwords do not match", {
+        confirmPassword: ["Passwords do not match"],
+      })
+    }
+    const ok =
+      !user.passwordHash ||
+      (await bcrypt.compare(data.currentPassword, user.passwordHash))
+    if (!ok)
+      throw new AppError("VALIDATION_ERROR", "Current password is incorrect", {
+        currentPassword: ["Current password is incorrect"],
+      })
     user.passwordHash = await bcrypt.hash(data.newPassword, 12)
   }
   await user.save()
   return { passwordChanged: !!data.newPassword }
+}
+
+/** Self-service password reset / change from the profile dropdown or account page. */
+export const changeOwnPasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password").max(72),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "Confirm your new password").max(72),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  })
+  .refine((d) => d.newPassword !== d.currentPassword, {
+    path: ["newPassword"],
+    message: "New password must be different from your current password",
+  })
+
+export async function changeOwnPassword(userId: string, input: unknown) {
+  const data = changeOwnPasswordSchema.parse(input)
+  await connectDB()
+  const user = await User.findById(userId).select("+passwordHash")
+  if (!user) throw AppError.notFound("Account")
+  if (user.passwordHash) {
+    const ok = await bcrypt.compare(data.currentPassword, user.passwordHash)
+    if (!ok) {
+      throw new AppError("VALIDATION_ERROR", "Current password is incorrect", {
+        currentPassword: ["Current password is incorrect"],
+      })
+    }
+  }
+  user.passwordHash = await bcrypt.hash(data.newPassword, 12)
+  await user.save()
+  return { updated: true }
 }

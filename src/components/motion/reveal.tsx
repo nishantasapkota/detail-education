@@ -39,7 +39,7 @@ export function Reveal({ stagger, y = 32, delay = 0, className, children, ...pro
           if (!entry.isIntersecting) return
           observer.disconnect()
           if (entry.boundingClientRect.bottom < 0) {
-            gsap.set(targets, { autoAlpha: 1, y: 0 })
+            gsap.set(targets, { autoAlpha: 1, y: 0, clearProps: "transform" })
             return
           }
           gsap.to(targets, {
@@ -49,6 +49,7 @@ export function Reveal({ stagger, y = 32, delay = 0, className, children, ...pro
             delay,
             ease: "power3.out",
             stagger,
+            clearProps: "transform",
           })
         },
         { rootMargin: "100000px 0px -12% 0px" }

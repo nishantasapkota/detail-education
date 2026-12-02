@@ -1,8 +1,9 @@
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button"
 
-/** Prev/next links that keep the current search params. */
+/** Unified table/grid pagination footer that preserves current query params. */
 export function Pagination({
   basePath,
   params,
@@ -16,7 +17,6 @@ export function Pagination({
   totalPages: number
   total: number
 }) {
-  if (totalPages <= 1) return <p className="px-4 py-3 text-xs text-muted-foreground">{total} total</p>
   const href = (p: number) => {
     const sp = new URLSearchParams(
       Object.entries({ ...params, page: p > 1 ? String(p) : undefined }).filter(
@@ -25,23 +25,46 @@ export function Pagination({
     )
     return `${basePath}${sp.size ? `?${sp}` : ""}`
   }
+
   return (
-    <div className="flex items-center justify-between border-t px-4 py-3 text-sm">
-      <span className="text-xs text-muted-foreground">
-        Page {page} of {totalPages} · {total} total
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/80 bg-muted/15 px-4 py-3 text-xs text-muted-foreground">
+      <span className="tabular-nums">
+        {totalPages > 1
+          ? `Page ${page} of ${totalPages} · ${total} total`
+          : `${total} ${total === 1 ? "item" : "items"}`}
       </span>
-      <div className="flex gap-2">
-        {page > 1 && (
-          <Link href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Previous
-          </Link>
-        )}
-        {page < totalPages && (
-          <Link href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Next
-          </Link>
-        )}
-      </div>
+      {totalPages > 1 && (
+        <div className="flex items-center gap-1.5">
+          {page > 1 ? (
+            <Link
+              href={href(page - 1)}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <ChevronLeft className="size-3.5" />
+              Previous
+            </Link>
+          ) : (
+            <span className="inline-flex h-7 items-center gap-1 rounded-lg border border-border/50 px-2.5 text-xs text-muted-foreground/50">
+              <ChevronLeft className="size-3.5" />
+              Previous
+            </span>
+          )}
+          {page < totalPages ? (
+            <Link
+              href={href(page + 1)}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Next
+              <ChevronRight className="size-3.5" />
+            </Link>
+          ) : (
+            <span className="inline-flex h-7 items-center gap-1 rounded-lg border border-border/50 px-2.5 text-xs text-muted-foreground/50">
+              Next
+              <ChevronRight className="size-3.5" />
+            </span>
+          )}
+        </div>
+      )}
     </div>
   )
 }

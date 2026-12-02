@@ -287,3 +287,71 @@
   & img { border-radius: 0.75rem; }
   & strong { font-weight: 600; }
 }
+
+/* ---- Detail Admin unified theme tokens (including portals, dialogs, and toasts) ---- */
+:root:has(.admin-theme),
+.admin-theme {
+  --background: #f5f7f5;
+  --foreground: #12211c;
+  --card: #ffffff;
+  --card-foreground: #12211c;
+  --popover: #ffffff;
+  --popover-foreground: #12211c;
+  --primary: #0d271f;
+  --primary-foreground: #fbfcfa;
+  --secondary: #ebf1ed;
+  --secondary-foreground: #142a22;
+  --muted: #eef3ef;
+  --muted-foreground: #4c6059;
+  --accent: #e6f0ea;
+  --accent-foreground: #0d271f;
+  --border: #dde6e0;
+  --input: #d2ddd6;
+  --ring: #0b4b36;
+}
+
+.dark:has(.admin-theme),
+.dark .admin-theme {
+  --background: #0a1210;
+  --foreground: #eef3f0;
+  --card: #111d19;
+  --card-foreground: #eef3f0;
+  --popover: #14221d;
+  --popover-foreground: #eef3f0;
+  --primary: #e39d48;
+  --primary-foreground: #0d1f19;
+  --secondary: #192923;
+  --secondary-foreground: #e5eee9;
+  --muted: #172520;
+  --muted-foreground: #96aba2;
+  --accent: #1d312a;
+  --accent-foreground: #eef3f0;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #e39d48;
+}
+
+/* Make Jodit rich-text editor blend cleanly with Admin light & dark themes. */
+.admin-theme .jodit-container:not(.jodit_inline) {
+  border: none !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-sans) !important;
+}
+.admin-theme .jodit-toolbar__box:not(:empty) {
+  background: var(--muted) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.admin-theme .jodit-wysiwyg {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+}
+.dark .admin-theme .jodit-toolbar-button__icon svg {
+  fill: var(--foreground) !important;
+}
+.dark .admin-theme .jodit-toolbar-button__button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.dark .admin-theme .jodit-ui-separator {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}

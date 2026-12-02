@@ -17,6 +17,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog"
 import { ELIGIBILITY_QUESTIONS } from "@/lib/eligibility-quiz"
 import { ELIGIBILITY_INTAKES, type EligibilityAnswers } from "@/lib/validations/lead"
@@ -116,31 +117,29 @@ export function EligibilityQuiz({ whatsappUrl }: Props) {
     whatsappUrl.replace(/\/$/, "") + "?text=" + encodeURIComponent(whatsAppMessage)
 
   return (
-    <>
-      <button
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
         type="button"
-        onClick={() => setOpen(true)}
+        data-lenis-prevent
         aria-label="Open the 60-second study eligibility quiz"
-        className="fixed right-5 bottom-5 z-40 flex items-center gap-3 rounded-full border border-white/15 bg-brand-forest py-2.5 pr-5 pl-2.5 text-left text-white shadow-[0_16px_50px_-16px_rgb(20_39_32/0.7)] transition hover:-translate-y-1 hover:bg-brand-forest-dark focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 sm:right-7 sm:bottom-7"
+        className="fixed right-[max(1.25rem,env(safe-area-inset-right))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-[45] flex cursor-pointer touch-manipulation items-center gap-3 rounded-full border border-white/15 bg-brand-forest p-2 text-left text-white shadow-[0_16px_50px_-16px_rgb(20_39_32/0.7)] transition select-none active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 sm:right-7 sm:bottom-7 sm:py-2.5 sm:pr-5 sm:pl-2.5 sm:hover:-translate-y-1 sm:hover:bg-brand-forest-dark"
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-forest">
+        <span className="pointer-events-none flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-forest">
           <GraduationCap aria-hidden className="size-5" />
         </span>
-        <span className="hidden sm:block">
+        <span className="pointer-events-none hidden sm:block">
           <span className="block text-[10px] font-semibold tracking-[0.14em] text-brand-gold uppercase">
             Free 60-second quiz
           </span>
           <span className="mt-0.5 block text-sm font-semibold">Find my study match</span>
         </span>
-      </button>
+      </DialogTrigger>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          showCloseButton={false}
-          data-lenis-prevent
-          style={{ display: "flex" }}
-          className="h-[90dvh] max-h-[860px] min-h-0 flex-col gap-0 overflow-hidden rounded-3xl border-0 bg-brand-cream p-0 shadow-2xl sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:max-w-3xl"
-        >
+      <DialogContent
+        showCloseButton={false}
+        data-lenis-prevent
+        className="flex h-[90dvh] max-h-[860px] min-h-0 flex-col gap-0 overflow-hidden rounded-3xl border-0 bg-brand-cream p-0 shadow-2xl sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:max-w-3xl"
+      >
           <div className="relative shrink-0 overflow-hidden rounded-t-3xl bg-brand-forest px-6 py-7 text-white sm:px-8 sm:py-6">
             <div
               aria-hidden
@@ -534,7 +533,6 @@ export function EligibilityQuiz({ whatsappUrl }: Props) {
             )}
           </div>
         </DialogContent>
-      </Dialog>
-    </>
+    </Dialog>
   )
 }

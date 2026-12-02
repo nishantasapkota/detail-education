@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { IntakePanel } from "@/components/marketing/intake-panel"
 import { MarketingPageHero } from "@/components/marketing/page-hero"
+import { Reveal } from "@/components/motion/reveal"
 
 export const metadata: Metadata = {
   title: "Student counselling",
@@ -23,7 +24,7 @@ export default function StudentCounselingPage() {
       />
       <section className="bg-brand-cream/60 py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
-          <div className="max-w-2xl">
+          <Reveal y={20} className="max-w-2xl">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
               A useful first meeting
             </p>
@@ -34,8 +35,8 @@ export default function StudentCounselingPage() {
               Your academic background, family budget, timing and long-term goals all
               matter. We take time to understand them before we suggest a route.
             </p>
-          </div>
-          <div className="mt-9 grid gap-4 md:grid-cols-3">
+          </Reveal>
+          <Reveal stagger={0.09} y={22} className="mt-9 grid gap-4 md:grid-cols-3">
             {[
               ["Listen", "Start with your goals, questions and family priorities."],
               ["Compare", "Look at destinations, programmes, costs and requirements."],
@@ -43,14 +44,14 @@ export default function StudentCounselingPage() {
             ].map(([title, body], index) => (
               <article
                 key={title}
-                className="rounded-2xl border border-brand-border bg-white p-6"
+                className="rounded-2xl border border-brand-border bg-white p-6 transition-colors duration-200 hover:border-brand-gold/50"
               >
                 <span className="font-mono text-xs text-amber-700">0{index + 1}</span>
                 <h3 className="mt-3 font-serif text-2xl text-brand-forest">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-brand-muted">{body}</p>
               </article>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
       <IntakePanel

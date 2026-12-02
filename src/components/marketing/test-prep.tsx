@@ -1,9 +1,15 @@
 import Link from "next/link"
 
 import { Reveal } from "@/components/motion/reveal"
-import type { Course, HomeContent } from "@/services/content.service"
+import type { HomeContent, TestPrepCourse } from "@/services/content.service"
 
-export function TestPrep({ content: c, courses }: { content: HomeContent; courses: Course[] }) {
+export function TestPrep({
+  content: c,
+  courses,
+}: {
+  content: HomeContent
+  courses: TestPrepCourse[]
+}) {
   return (
     <section id="testprep" className="scroll-mt-20 bg-white py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
@@ -11,10 +17,15 @@ export function TestPrep({ content: c, courses }: { content: HomeContent; course
           <h2 className="font-serif text-3xl font-normal tracking-tight text-brand-forest sm:text-4xl lg:text-[44px]">
             {c.testprepTitle}
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-gray-600 sm:text-base">{c.testprepIntro}</p>
+          <p className="mt-4 text-sm leading-relaxed text-gray-600 sm:text-base">
+            {c.testprepIntro}
+          </p>
         </Reveal>
 
-        <Reveal stagger={0.08} className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Reveal
+          stagger={0.08}
+          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
+        >
           {courses.map((t) => (
             <div
               key={t.slug}
@@ -35,7 +46,10 @@ export function TestPrep({ content: c, courses }: { content: HomeContent; course
                 <ul className="mb-6 space-y-2 text-xs text-gray-600">
                   {t.points.map((p) => (
                     <li key={p} className="flex items-center gap-2">
-                      <span className="text-gray-400 transition-colors group-hover:text-brand-gold">—</span> {p}
+                      <span className="text-gray-400 transition-colors group-hover:text-brand-gold">
+                        —
+                      </span>{" "}
+                      {p}
                     </li>
                   ))}
                 </ul>
@@ -46,7 +60,7 @@ export function TestPrep({ content: c, courses }: { content: HomeContent; course
                   {t.fee && <span className="block text-gray-500">{t.fee}</span>}
                 </span>
                 <Link
-                  href={`/courses/${t.slug}`}
+                  href={`/test-preparation/${t.slug}`}
                   className="inline-flex items-center gap-1 font-semibold text-brand-forest transition-all duration-200 group-hover:translate-x-1 hover:text-brand-gold"
                 >
                   Cohort timetable →

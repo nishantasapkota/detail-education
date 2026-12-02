@@ -4,13 +4,34 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { addMediaAction } from "@/app/admin/media/actions"
-import { uploadImage, UploadError } from "@/lib/upload-client"
+import { isVideoFile, UploadError, uploadMedia } from "@/lib/upload-client"
 import type { MediaItem } from "@/services/media.service"
 
-/** Reads an image's pixel size in the browser (storage may not report it). */
-function readDimensions(file: File): Promise<{ width?: number; height?: number }> {
+/** Reads image dimensions or video dimensions + duration in the browser. */
+function readMetadata(
+  file: File
+): Promise<{ width?: number; height?: number; duration?: number }> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file)
+    if (isVideoFile(file)) {
+      const video = document.createElement("video")
+      video.preload = "metadata"
+      video.onloadedmetadata = () => {
+        resolve({
+          width: video.videoWidth || undefined,
+          height: video.videoHeight || undefined,
+          duration: Number.isFinite(video.duration) ? video.duration : undefined,
+        })
+        URL.revokeObjectURL(url)
+      }
+      video.onerror = () => {
+        resolve({})
+        URL.revokeObjectURL(url)
+      }
+      video.src = url
+      return
+    }
+
     const img = new Image()
     img.onload = () => {
       resolve({ width: img.naturalWidth, height: img.naturalHeight })
@@ -24,8 +45,11 @@ function readDimensions(file: File): Promise<{ width?: number; height?: number }
   })
 }
 
-/** Uploads files (to MongoDB or Cloudinary) and adds them to the media library. */
-export function useMediaUpload(onUploaded?: (item: MediaItem) => void) {
+/** Uploads images or videos to Cloudinary and adds them to the media library. */
+export function useMediaUpload(
+  onUploaded?: (item: MediaItem) => void,
+  kind: "image" | "video" | "any" = "any"
+) {
   const [progress, setProgress] = useState<number | null>(null)
 
   async function upload(files: FileList | File[]) {
@@ -33,17 +57,20 @@ export function useMediaUpload(onUploaded?: (item: MediaItem) => void) {
     for (const [index, file] of list.entries()) {
       try {
         setProgress(0)
-        const [dims, stored] = await Promise.all([
-          readDimensions(file),
-          uploadImage(file, {
-            folder: "media",
-            onProgress: (p) => setProgress(Math.round(((index + p / 100) / list.length) * 100)),
+        const [meta, stored] = await Promise.all([
+          readMetadata(file),
+          uploadMedia(file, {
+            folder: isVideoFile(file) ? "videos" : "media",
+            kind,
+            onProgress: (p) =>
+              setProgress(Math.round(((index + p / 100) / list.length) * 100)),
           }),
         ])
         const result = await addMediaAction({
           ...stored,
-          width: stored.width ?? dims.width,
-          height: stored.height ?? dims.height,
+          width: stored.width ?? meta.width,
+          height: stored.height ?? meta.height,
+          duration: stored.duration ?? meta.duration,
           name: file.name,
           size: file.size,
           mimeType: file.type,
@@ -51,7 +78,9 @@ export function useMediaUpload(onUploaded?: (item: MediaItem) => void) {
         if (!result.success) throw new UploadError(result.error.message)
         onUploaded?.(result.data)
       } catch (error) {
-        toast.error(`${file.name}: ${error instanceof UploadError ? error.message : "Upload failed"}`)
+        toast.error(
+          `${file.name}: ${error instanceof UploadError ? error.message : "Upload failed"}`
+        )
       }
     }
     setProgress(null)

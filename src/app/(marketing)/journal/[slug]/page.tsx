@@ -7,6 +7,7 @@ import { RichContent } from "@/components/journal/rich-content"
 import { MediaImage } from "@/components/ui/media-image"
 import { ArticleCard } from "@/components/marketing/journal"
 import { GoldButton } from "@/components/marketing/gold-button"
+import { Reveal } from "@/components/motion/reveal"
 import { formatLongDate } from "@/lib/format"
 import { getArticle, getArticles } from "@/services/content.service"
 
@@ -37,8 +38,8 @@ async function ArticleView({ params }: Pick<PageProps<"/journal/[slug]">, "param
   return (
     <article className="bg-white">
       <header className="bg-brand-forest pt-16 pb-12 text-white">
-        <div className="mx-auto max-w-3xl px-6">
-          <Link href="/journal" className="text-sm text-emerald-100/70 hover:text-white">
+        <Reveal stagger={0.07} y={18} className="mx-auto max-w-3xl px-6">
+          <Link href="/journal" className="text-sm text-emerald-100/70 transition-colors hover:text-white">
             ← Journal
           </Link>
           <p className="mt-6 text-[11px] font-semibold tracking-wider text-brand-gold uppercase">{article.category}</p>
@@ -46,18 +47,18 @@ async function ArticleView({ params }: Pick<PageProps<"/journal/[slug]">, "param
           <p className="mt-5 text-sm text-emerald-100/75">
             By {article.author} · {formatLongDate(article.publishedAt)} · {article.readMinutes} min read
           </p>
-        </div>
+        </Reveal>
       </header>
 
       {article.coverImage && (
-        <div className="mx-auto -mb-4 max-w-4xl px-6 pt-10">
+        <Reveal y={22} delay={0.1} className="mx-auto -mb-4 max-w-4xl px-6 pt-10">
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gray-100">
             <MediaImage src={article.coverImage} alt="" fill priority sizes="(min-width: 896px) 896px, 100vw" className="object-cover" />
           </div>
-        </div>
+        </Reveal>
       )}
 
-      <div className="mx-auto max-w-3xl px-6 py-14">
+      <Reveal y={20} className="mx-auto max-w-3xl px-6 py-14">
         <p className="mb-8 font-serif text-xl leading-relaxed text-gray-700">{article.excerpt}</p>
         {article.body ? <RichContent className="text-[17px] text-gray-800">{article.body}</RichContent> : null}
 
@@ -70,17 +71,19 @@ async function ArticleView({ params }: Pick<PageProps<"/journal/[slug]">, "param
             Book free counselling
           </GoldButton>
         </aside>
-      </div>
+      </Reveal>
 
       {more.length > 0 && (
         <section className="border-t border-gray-100 bg-brand-cream/60 py-16">
           <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <h2 className="mb-8 font-serif text-2xl text-brand-forest">More from the journal</h2>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <Reveal y={18}>
+              <h2 className="mb-8 font-serif text-2xl text-brand-forest">More from the journal</h2>
+            </Reveal>
+            <Reveal stagger={0.09} y={24} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {more.map((a) => (
                 <ArticleCard key={a.slug} article={a} tone="light" />
               ))}
-            </div>
+            </Reveal>
           </div>
         </section>
       )}

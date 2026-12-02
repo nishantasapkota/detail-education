@@ -10,6 +10,8 @@ import mongoose from "mongoose"
 import { DEFAULT_DESTINATIONS } from "../src/data/destinations.ts"
 import { DOCUMENTATION_COUNTRY_ORDER } from "../src/config/documentation.ts"
 import { DOCUMENTATION_TIMELINES } from "../src/data/documentation-timelines.ts"
+import { SEED_STUDY_COURSES } from "../src/data/seed-courses.ts"
+import { SEED_OFFERING_SERVICES } from "../src/data/seed-services.ts"
 import {
   ABOUT_DEFAULTS,
   BUSINESS_DEFAULTS,
@@ -128,7 +130,9 @@ await seed(
   }))
 )
 await seed("services", "slug", SEED_SERVICES)
+await seed("offering_services", "slug", SEED_OFFERING_SERVICES)
 await seed("courses", "slug", SEED_COURSES)
+await seed("study_courses", "slug", SEED_STUDY_COURSES)
 await seed("testimonials", "name", SEED_TESTIMONIALS)
 await seed("team", "name", SEED_TEAM)
 await seed("partners", "name", SEED_PARTNERS)

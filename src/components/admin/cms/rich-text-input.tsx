@@ -50,7 +50,15 @@ export function RichTextInput({
   )
 
   return (
-    <div id={id} aria-invalid={invalid || undefined} className={invalid ? "overflow-hidden rounded-md border border-destructive" : "overflow-hidden rounded-md border"}>
+    <div
+      id={id}
+      aria-invalid={invalid || undefined}
+      className={
+        invalid
+          ? "overflow-hidden rounded-xl border border-destructive"
+          : "overflow-hidden rounded-xl border border-input"
+      }
+    >
       <JoditEditor
         value={html}
         config={config}

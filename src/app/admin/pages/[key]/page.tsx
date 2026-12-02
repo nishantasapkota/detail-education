@@ -25,7 +25,7 @@ export default async function EditPage({ params }: PageProps<"/admin/pages/[key]
       <PageHeader
         title={def.title}
         description={updatedAt ? `Last edited ${formatDate(updatedAt, true)}${updatedByName ? ` by ${updatedByName}` : ""}` : def.description}
-        back={{ href: "/admin/pages", label: "Pages" }}
+        back={{ href: "/admin/pages", label: "Site pages" }}
       />
       <SingletonForm singletonKey={def.key} values={values} />
     </>

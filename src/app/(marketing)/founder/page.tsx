@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { MarketingPageHero } from "@/components/marketing/page-hero"
 import { PageCta } from "@/components/marketing/page-cta"
+import { Reveal } from "@/components/motion/reveal"
 import { getAboutContent } from "@/services/content.service"
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default async function FounderPage() {
         description="The reason Detail stays small is simple: important choices deserve time, clear answers and a person who follows through."
       />
       <article className="bg-brand-cream/60 py-16 lg:py-24">
-        <div className="mx-auto max-w-3xl px-6 lg:px-12">
+        <Reveal stagger={0.09} y={20} className="mx-auto max-w-3xl px-6 lg:px-12">
           <p className="font-serif text-2xl text-brand-forest">{content.ceoGreeting}</p>
           <div className="mt-8 space-y-6 font-serif text-lg leading-[1.8] text-brand-charcoal sm:text-xl">
             {paragraphs.map((paragraph, index) => (
@@ -42,7 +43,7 @@ export default async function FounderPage() {
             {name && <p className="mt-2 font-semibold text-brand-charcoal">{name}</p>}
             <p className="mt-1 text-sm text-brand-muted">{content.ceoRole}</p>
           </div>
-        </div>
+        </Reveal>
       </article>
       <PageCta
         title="We’d be glad to hear your questions."

@@ -5,6 +5,7 @@ import { CalendarDays, MapPin } from "lucide-react"
 
 import { MarketingPageHero } from "@/components/marketing/page-hero"
 import { PageCta } from "@/components/marketing/page-cta"
+import { Reveal } from "@/components/motion/reveal"
 import { MediaImage } from "@/components/ui/media-image"
 import { getEvents } from "@/services/content.service"
 
@@ -45,16 +46,16 @@ export default async function EventsPage() {
       />
       <section className="bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
-          <div className="max-w-2xl">
+          <Reveal y={20} className="max-w-2xl">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
               What’s coming up
             </p>
             <h2 className="mt-3 font-serif text-3xl tracking-tight text-brand-forest sm:text-4xl">
               Upcoming sessions
             </h2>
-          </div>
+          </Reveal>
           {events.length === 0 ? (
-            <div className="mt-9 rounded-3xl border border-brand-border bg-brand-cream/60 p-8 sm:p-12">
+            <Reveal y={20} className="mt-9 rounded-3xl border border-brand-border bg-brand-cream/60 p-8 sm:p-12">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-700 uppercase">
                 No dates announced
               </p>
@@ -70,22 +71,22 @@ export default async function EventsPage() {
               >
                 Talk to a counsellor <span aria-hidden>→</span>
               </Link>
-            </div>
+            </Reveal>
           ) : (
-            <div className="mt-9 grid gap-6 md:grid-cols-2">
+            <Reveal stagger={0.09} y={24} className="mt-9 grid gap-6 md:grid-cols-2">
               {events.map((event) => (
                 <article
                   key={event.slug}
-                  className="overflow-hidden rounded-3xl border border-brand-border bg-white shadow-sm"
+                  className="group overflow-hidden rounded-3xl border border-brand-border bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
                 >
                   {event.coverImage && (
-                    <div className="relative aspect-[16/8] bg-brand-cream">
+                    <div className="relative aspect-[16/8] overflow-hidden bg-brand-cream">
                       <MediaImage
                         src={event.coverImage}
                         alt={event.title}
                         fill
                         sizes="(min-width: 768px) 50vw, 100vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                       />
                     </div>
                   )}
@@ -129,7 +130,7 @@ export default async function EventsPage() {
                   </div>
                 </article>
               ))}
-            </div>
+            </Reveal>
           )}
         </div>
       </section>

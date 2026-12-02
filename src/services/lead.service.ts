@@ -322,6 +322,11 @@ export async function deleteLead(id: string) {
   return doc
 }
 
+export async function countNewLeads(): Promise<number> {
+  await connectDB()
+  return Lead.countDocuments({ status: "new" })
+}
+
 export async function leadStats() {
   await connectDB()
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)

@@ -1,8 +1,10 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { ArrowUpRight, ChevronDown } from "lucide-react"
 
+import { gsap, REDUCED_MOTION, useGSAP } from "@/components/motion/gsap"
+import { Reveal } from "@/components/motion/reveal"
 import type { DocumentationCountryId } from "@/config/documentation"
 import type { DocumentationTimelineData } from "@/data/documentation-timelines"
 
@@ -56,6 +58,7 @@ function DestinationMap({ id, name }: { id: DocumentationCountryId; name: string
           stroke="#E39D48"
           strokeWidth="0.25"
           strokeDasharray="0.65 0.45"
+          className="origin-center animate-node-ping [transform-box:fill-box] motion-reduce:animate-none"
         />
         <circle cx={map.x} cy={map.y} r="0.65" fill="#E39D48" />
       </svg>
@@ -74,7 +77,60 @@ export function DocumentationTimeline({
   const [selectedCountry, setSelectedCountry] = useState<DocumentationCountryId>(
     countries.find((item) => item.id === "japan")?.id ?? countries[0]?.id ?? "japan"
   )
+  const contentRef = useRef<HTMLDivElement>(null)
+  const hasEnteredRef = useRef(false)
   const country = countries.find((item) => item.id === selectedCountry) ?? countries[0]
+
+  useGSAP(
+    () => {
+      const el = contentRef.current
+      if (!el || window.matchMedia(REDUCED_MOTION).matches) return
+
+      const aside = el.querySelector("[data-doc-aside]")
+      const steps = Array.from(el.querySelectorAll("[data-doc-step]"))
+      const targets = aside ? [aside, ...steps] : steps
+      if (targets.length === 0) return
+
+      const animateIn = () => {
+        gsap.fromTo(
+          targets,
+          { autoAlpha: 0, y: 22 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            stagger: 0.06,
+            clearProps: "transform",
+          }
+        )
+      }
+
+      if (hasEnteredRef.current) {
+        animateIn()
+        return
+      }
+
+      gsap.set(targets, { autoAlpha: 0, y: 22 })
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return
+          observer.disconnect()
+          hasEnteredRef.current = true
+          if (entry.boundingClientRect.bottom < 0) {
+            gsap.set(targets, { autoAlpha: 1, y: 0, clearProps: "transform" })
+            return
+          }
+          animateIn()
+        },
+        { rootMargin: "100000px 0px -12% 0px" }
+      )
+      observer.observe(el)
+      return () => observer.disconnect()
+    },
+    { scope: contentRef, dependencies: [selectedCountry], revertOnUpdate: false }
+  )
+
   if (!country) return null
 
   return (
@@ -84,7 +140,10 @@ export function DocumentationTimeline({
       className="scroll-mt-20 bg-brand-cream/70 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="mb-10 flex flex-col justify-between gap-8 lg:mb-12 lg:flex-row lg:items-end">
+        <Reveal
+          y={24}
+          className="mb-10 flex flex-col justify-between gap-8 lg:mb-12 lg:flex-row lg:items-end"
+        >
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-forest/10 bg-white/75 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-brand-forest uppercase">
               <span aria-hidden className="size-1.5 rounded-full bg-brand-gold" />
@@ -130,10 +189,11 @@ export function DocumentationTimeline({
               />
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="grid gap-5 lg:grid-cols-[0.72fr_1.28fr] lg:gap-6">
+        <div ref={contentRef} className="grid gap-5 lg:grid-cols-[0.72fr_1.28fr] lg:gap-6">
           <aside className="relative flex h-fit flex-col self-start overflow-hidden bg-transparent text-brand-forest lg:sticky lg:top-24">
+            <div data-doc-aside>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[10px] font-semibold tracking-[0.18em] text-brand-muted uppercase">
@@ -196,6 +256,7 @@ export function DocumentationTimeline({
                 className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </a>
+            </div>
           </aside>
 
           <ol
@@ -206,6 +267,7 @@ export function DocumentationTimeline({
             {country.steps.map((step, index) => (
               <li
                 key={step.title}
+                data-doc-step
                 className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 pb-8 last:pb-0 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-5"
               >
                 <div className="relative flex justify-center">
@@ -254,32 +316,34 @@ export function DocumentationTimeline({
         </div>
 
         {country.notes.length > 0 && (
-          <aside className="mt-5 rounded-2xl border border-brand-gold/25 bg-white/85 p-5 sm:p-6">
-            <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[10px] font-semibold tracking-[0.16em] text-brand-gold uppercase">
-                  Local checklist
+          <Reveal y={20} className="mt-5">
+            <aside className="rounded-2xl border border-brand-gold/25 bg-white/85 p-5 sm:p-6">
+              <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-[10px] font-semibold tracking-[0.16em] text-brand-gold uppercase">
+                    Local checklist
+                  </p>
+                  <h3 className="mt-1 font-serif text-xl font-medium text-brand-forest">
+                    Notes for Nepal applicants
+                  </h3>
+                </div>
+                <p className="text-[10px] text-brand-muted">
+                  Confirm current requirements before applying.
                 </p>
-                <h3 className="mt-1 font-serif text-xl font-medium text-brand-forest">
-                  Notes for Nepal applicants
-                </h3>
               </div>
-              <p className="text-[10px] text-brand-muted">
-                Confirm current requirements before applying.
-              </p>
-            </div>
-            <ul className="grid gap-3 text-xs leading-relaxed text-brand-muted sm:grid-cols-2 sm:text-sm">
-              {country.notes.map((note) => (
-                <li key={note} className="flex gap-2.5">
-                  <span
-                    aria-hidden
-                    className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-gold"
-                  />
-                  {note}
-                </li>
-              ))}
-            </ul>
-          </aside>
+              <ul className="grid gap-3 text-xs leading-relaxed text-brand-muted sm:grid-cols-2 sm:text-sm">
+                {country.notes.map((note) => (
+                  <li key={note} className="flex gap-2.5">
+                    <span
+                      aria-hidden
+                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-gold"
+                    />
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          </Reveal>
         )}
       </div>
     </section>
