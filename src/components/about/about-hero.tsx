@@ -57,6 +57,10 @@ export function AboutHero({
   business: BusinessContent
 }) {
   const { lead, accent } = splitTitle(c.heroTitle)
+  const heroImage =
+    c.heroImage === "/images/about-student-cutout.png"
+      ? "/images/about-student-portrait.png"
+      : c.heroImage
   const socials = (Object.keys(SOCIAL_ICONS) as (keyof typeof SOCIAL_ICONS)[]).filter(
     (k) => business[k]
   )
@@ -162,7 +166,7 @@ export function AboutHero({
                 </g>
               </svg>
 
-              {c.heroImage && (
+              {heroImage && (
                 <>
                   {/* Her own outline, filled dark and nudged right: a silhouette cast on the blocks behind her.
                     It fades out before the green band ends, so it never greys the light section below. */}
@@ -171,7 +175,7 @@ export function AboutHero({
                     className="absolute -bottom-[55px] left-[106px] z-10 h-[654px] w-[407px] -translate-y-1.5 [mask-image:linear-gradient(to_bottom,#000_72%,transparent_90%)]"
                   >
                     <MediaImage
-                      src={c.heroImage}
+                      src={heroImage}
                       alt=""
                       fill
                       sizes="407px"
@@ -180,7 +184,7 @@ export function AboutHero({
                   </div>
                   <div className="absolute -bottom-[55px] left-[78px] z-20 h-[654px] w-[407px] [mask-image:linear-gradient(to_bottom,#000_91%,transparent_100%)]">
                     <MediaImage
-                      src={c.heroImage}
+                      src={heroImage}
                       alt="A smiling student holding a stack of books"
                       fill
                       priority

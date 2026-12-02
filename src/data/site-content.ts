@@ -134,7 +134,7 @@ export const ABOUT_DEFAULTS = {
   heroIntro:
     "Detail helps Nepali students and their families choose a university, prepare applications and visas, and arrive ready, with one counsellor beside them the whole way.",
   heroNote: "Free first session, families welcome",
-  heroImage: "/images/about-student-cutout.png" as string | null,
+  heroImage: "/images/about-student-portrait.png" as string | null,
   ledgerCaption: "Some of what we check, for every student",
   ledger: [
     "Your first conversation, unhurried",
