@@ -61,6 +61,18 @@ export function LeadContactCard({ lead }: { lead: LeadDetail }) {
               <dt className="text-xs text-muted-foreground">Study level</dt>
               <dd className="mt-0.5 font-medium">{lead.studyLevel}</dd>
             </div>
+            {lead.intake && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Intake</dt>
+                <dd className="mt-0.5 font-medium">{lead.intake}</dd>
+              </div>
+            )}
+            {lead.campaign && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Campaign</dt>
+                <dd className="mt-0.5 font-medium break-words">{lead.campaign}</dd>
+              </div>
+            )}
           </div>
         </dl>
 

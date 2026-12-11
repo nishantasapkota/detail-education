@@ -9,6 +9,7 @@ import { DirectoryPagination } from "@/components/marketing/directory-pagination
 import { Reveal } from "@/components/motion/reveal"
 import { useStaggerReveal } from "@/components/motion/use-stagger-reveal"
 import { MediaImage } from "@/components/ui/media-image"
+import { COURSE_LEVELS, TUITION_BANDS } from "@/lib/course-filters"
 import { cn } from "@/lib/utils"
 import type { ApiResponse } from "@/types/api"
 import type { CourseDirectoryPage } from "@/types/course"
@@ -22,6 +23,11 @@ export function CoursesDirectory({ initialData }: { initialData: CourseDirectory
   const [activeField, setActiveField] = useState<string | null>(null)
   const [destination, setDestination] = useState("all")
   const [search, setSearch] = useState("")
+  const [level, setLevel] = useState("")
+  const [intake, setIntake] = useState("")
+  const [tuition, setTuition] = useState("")
+  const [english, setEnglish] = useState("")
+  const [scholarship, setScholarship] = useState(false)
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [page, setPage] = useState(1)
   const [isLoading, setIsLoading] = useState(false)
@@ -49,6 +55,11 @@ export function CoursesDirectory({ initialData }: { initialData: CourseDirectory
     if (debouncedSearch) params.set("q", debouncedSearch)
     if (activeField) params.set("field", activeField)
     if (destination !== "all") params.set("destination", destination)
+    if (level) params.set("level", level)
+    if (intake) params.set("intake", intake)
+    if (tuition) params.set("tuition", tuition)
+    if (english) params.set("english", english)
+    if (scholarship) params.set("scholarship", "true")
 
     setIsLoading(true)
     setRequestError(false)
@@ -72,14 +83,44 @@ export function CoursesDirectory({ initialData }: { initialData: CourseDirectory
     })()
 
     return () => controller.abort()
-  }, [activeField, destination, debouncedSearch, page])
+  }, [
+    activeField,
+    destination,
+    debouncedSearch,
+    level,
+    intake,
+    tuition,
+    english,
+    scholarship,
+    page,
+  ])
 
   const hasFilters =
-    Boolean(search.trim()) || activeField !== null || destination !== "all"
+    Boolean(search.trim()) ||
+    activeField !== null ||
+    destination !== "all" ||
+    Boolean(level || intake || tuition || english) ||
+    scholarship
+
+  const labelOf = (list: readonly { value: string; label: string }[], value: string) =>
+    list.find((item) => item.value === value)?.label ?? value
+
+  // A filter only appears once at least one course has that information.
+  const selects = [
+    { id: "level", label: "Study level", all: "Any level", value: level, set: setLevel, options: data.levels, text: (v: string) => labelOf(COURSE_LEVELS, v) },
+    { id: "intake", label: "Intake", all: "Any intake", value: intake, set: setIntake, options: data.intakes, text: (v: string) => v },
+    { id: "tuition", label: "Tuition", all: "Any tuition", value: tuition, set: setTuition, options: data.tuition, text: (v: string) => labelOf(TUITION_BANDS, v) },
+    { id: "english", label: "Your English", all: "Any score", value: english, set: setEnglish, options: data.english, text: (v: string) => (v === "none" ? "No IELTS / PTE yet" : `IELTS ${v}`) },
+  ].filter((select) => select.options.length > 0)
 
   const resetFilters = () => {
     setActiveField(null)
     setDestination("all")
+    setLevel("")
+    setIntake("")
+    setTuition("")
+    setEnglish("")
+    setScholarship(false)
     setSearch("")
     setDebouncedSearch("")
     setPage(1)
@@ -190,6 +231,51 @@ export function CoursesDirectory({ initialData }: { initialData: CourseDirectory
             </button>
           )}
         </div>
+
+        {(selects.length > 0 || data.scholarships > 0) && (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {selects.map((select) => (
+              <div key={select.id}>
+                <label
+                  htmlFor={`courses-${select.id}`}
+                  className="mb-2 block text-[11px] font-semibold tracking-[0.16em] text-brand-muted uppercase"
+                >
+                  {select.label}
+                </label>
+                <select
+                  id={`courses-${select.id}`}
+                  value={select.value}
+                  onChange={(event) => {
+                    select.set(event.currentTarget.value)
+                    setPage(1)
+                  }}
+                  className="h-12 w-full cursor-pointer rounded-xl border border-brand-forest/15 bg-white px-4 text-sm text-brand-charcoal transition outline-none focus-visible:border-brand-gold focus-visible:ring-2 focus-visible:ring-brand-gold/50"
+                >
+                  <option value="">{select.all}</option>
+                  {select.options.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {select.text(item.value)} ({item.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+            {data.scholarships > 0 && (
+              <label className="flex h-12 cursor-pointer items-center gap-3 self-end text-sm text-brand-charcoal">
+                <input
+                  type="checkbox"
+                  checked={scholarship}
+                  onChange={(event) => {
+                    setScholarship(event.currentTarget.checked)
+                    setPage(1)
+                  }}
+                  className="size-4 accent-brand-forest"
+                />
+                Scholarships available ({data.scholarships})
+              </label>
+            )}
+          </div>
+        )}
 
         {data.fields.length > 1 && (
           <div

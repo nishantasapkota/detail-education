@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react"
 import { toast } from "sonner"
 
+import { trackLead } from "@/lib/track"
 import {
   submitContactMessage,
   type ContactMessageState,
@@ -21,6 +22,7 @@ export function ContactMessageForm() {
   useEffect(() => {
     if (state.status === "success") {
       toast.success(state.message)
+      trackLead("contact")
       formRef.current?.reset()
     } else if (state.status === "error" && !state.fieldErrors) {
       toast.error(state.message)

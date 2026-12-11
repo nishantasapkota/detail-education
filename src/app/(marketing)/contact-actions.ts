@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { runAction } from "@/lib/api/action"
 import type { FieldErrors } from "@/lib/api/errors"
+import { readCampaign } from "@/lib/attribution.server"
 import { assertRateLimit } from "@/lib/api/rate-limit"
 import { contactMessageSchema } from "@/lib/validations/lead"
 import { createContactLead } from "@/services/lead.service"
@@ -48,7 +49,8 @@ export async function submitContactMessage(
   }
 
   await assertRateLimit("contact:" + parsed.data.email.toLowerCase())
-  const result = await runAction(() => createContactLead(parsed.data))
+  const campaign = await readCampaign()
+  const result = await runAction(() => createContactLead(parsed.data, campaign))
   if (!result.success) {
     return { status: "error", message: result.error.message, values: raw }
   }

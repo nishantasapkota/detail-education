@@ -10,11 +10,14 @@ import { AdminTopbar } from "@/components/admin/topbar"
 import { ROUTES } from "@/config/site"
 import { can } from "@/lib/auth/roles"
 import { getCurrentUser } from "@/lib/auth/session"
+import { countNewApplications } from "@/services/application.service"
 import { countNewLeads } from "@/services/lead.service"
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Detail admin" },
   robots: { index: false, follow: false },
+  // Lets staff add the admin to a phone home screen, which iOS needs for notifications.
+  manifest: "/admin.webmanifest",
 }
 
 /**
@@ -39,10 +42,11 @@ async function Chrome({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
   if (!user) redirect(ROUTES.login)
 
-  const newLeads = can(user.role, "leads.manage")
-    ? await countNewLeads().catch(() => 0)
-    : 0
-  const badges = { newLeads }
+  const [newLeads, newApplications] = await Promise.all([
+    can(user.role, "leads.manage") ? countNewLeads().catch(() => 0) : 0,
+    can(user.role, "applications.manage") ? countNewApplications().catch(() => 0) : 0,
+  ])
+  const badges = { newLeads, newApplications }
 
   return (
     <>

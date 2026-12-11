@@ -7,6 +7,7 @@ import {
   getServices,
   getTestPrepCourses,
 } from "@/services/content.service"
+import { articleHref } from "@/lib/article-types"
 import { getAllDestinations } from "@/services/destination.service"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -25,8 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/journal`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/guides`, changeFrequency: "weekly", priority: 0.8 },
     ...articles.map((a) => ({
-      url: `${base}/journal/${a.slug}`,
+      url: `${base}${articleHref(a)}`,
       lastModified: a.publishedAt,
       priority: 0.6,
     })),
@@ -56,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: `${base}/success-stories`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/contact`, priority: 0.6 },
+    { url: `${base}/eligibility-check`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/online-consultation`, priority: 0.6 },
     { url: `${base}/online-application`, priority: 0.5 },
     { url: `${base}/student-counseling`, priority: 0.5 },

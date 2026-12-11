@@ -8,11 +8,19 @@ import { DirectoryPagination } from "@/components/marketing/directory-pagination
 import { Reveal } from "@/components/motion/reveal"
 import { useStaggerReveal } from "@/components/motion/use-stagger-reveal"
 import { cn } from "@/lib/utils"
+import type { ArticleType } from "@/lib/article-types"
 import type { ApiResponse } from "@/types/api"
 import type { JournalDirectoryPage } from "@/types/journal"
 
 /** Search and filter journal articles through the public journal API. */
-export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage }) {
+export function JournalGrid({
+  initialData,
+  type = "blog",
+}: {
+  initialData: JournalDirectoryPage
+  type?: ArticleType
+}) {
+  const noun = type === "guide" ? "guide" : "article"
   const [data, setData] = useState(initialData)
   const [active, setActive] = useState<string | null>(null)
   const [search, setSearch] = useState("")
@@ -41,7 +49,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
     }
 
     const controller = new AbortController()
-    const params = new URLSearchParams({ page: String(page) })
+    const params = new URLSearchParams({ type, page: String(page) })
     if (debouncedSearch) params.set("q", debouncedSearch)
     if (active) params.set("category", active)
     if (year !== "all") params.set("year", year)
@@ -68,7 +76,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
     })()
 
     return () => controller.abort()
-  }, [active, debouncedSearch, page, year])
+  }, [active, debouncedSearch, page, type, year])
 
   const hasFilters = Boolean(search.trim()) || active !== null || year !== "all"
 
@@ -89,7 +97,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
               htmlFor="journal-search"
               className="mb-2 block text-[11px] font-semibold tracking-[0.16em] text-brand-muted uppercase"
             >
-              Search the journal
+              {type === "guide" ? "Search the guides" : "Search the journal"}
             </label>
             <div className="relative">
               <Search
@@ -105,7 +113,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
                   setSearch(event.currentTarget.value)
                   setPage(1)
                 }}
-                placeholder="Search articles, topics or authors"
+                placeholder={`Search ${noun}s, topics or authors`}
                 className="h-12 w-full rounded-xl border border-brand-border bg-brand-cream/40 pr-12 pl-11 text-sm text-brand-charcoal transition outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               />
               {search && (
@@ -159,7 +167,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
             <div
               className="flex flex-wrap gap-2"
               role="group"
-              aria-label="Filter articles by category"
+              aria-label={`Filter ${noun}s by category`}
             >
               <button
                 type="button"
@@ -203,10 +211,10 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-4">
           <p aria-live="polite" className="text-xs text-brand-muted">
             {requestError
-              ? "Could not update articles"
+              ? `Could not update ${noun}s`
               : isLoading
-                ? "Updating articles…"
-                : data.total + (data.total === 1 ? " article found" : " articles found")}
+                ? `Updating ${noun}s…`
+                : `${data.total} ${noun}${data.total === 1 ? "" : "s"} found`}
           </p>
           {hasFilters && (
             <button
@@ -226,7 +234,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
           className="rounded-3xl border border-brand-border bg-white px-6 py-14 text-center"
         >
           <h2 className="font-serif text-2xl text-brand-forest">
-            We couldn’t update the journal.
+            We couldn’t load these {noun}s.
           </h2>
           <p className="mt-2 text-sm text-brand-muted">
             Change a filter or try your search again.
@@ -235,10 +243,10 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
       ) : data.total === 0 ? (
         <div className="rounded-3xl border border-brand-border bg-white px-6 py-14 text-center">
           <h2 className="font-serif text-2xl text-brand-forest">
-            No articles match your filters.
+            No {noun}s match your filters.
           </h2>
           <p className="mt-2 text-sm text-brand-muted">
-            Try a different search or clear the filters to browse all articles.
+            Try a different search or clear the filters to browse all {noun}s.
           </p>
         </div>
       ) : (
@@ -261,7 +269,7 @@ export function JournalGrid({ initialData }: { initialData: JournalDirectoryPage
           page={data.page}
           pageSize={data.pageSize}
           total={data.total}
-          itemLabel="articles"
+          itemLabel={`${noun}s`}
           onPageChange={setPage}
         />
       )}

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { ArrowLeft, ArrowRight, Check, Clock, Globe2, GraduationCap } from "lucide-react"
 
+import { CourseRequirementsList } from "@/components/courses/course-requirements"
 import { getCourseIcon } from "@/components/courses/course-icon"
 import { RichContent } from "@/components/journal/rich-content"
 import { GoldButton } from "@/components/marketing/gold-button"
@@ -157,6 +158,7 @@ async function CourseDetailView({
             {/* Rich CMS Course Body */}
             <article className="lg:col-span-8">
               <Reveal stagger={0.1} y={22}>
+              <CourseRequirementsList course={course} />
               {course.body ? (
                 <RichContent className="max-w-[68ch] text-[17px] leading-[1.82] text-brand-charcoal/90 [&_h2]:text-brand-forest [&_h3]:text-brand-forest [&_strong]:text-brand-forest">
                   {course.body}

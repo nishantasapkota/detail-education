@@ -18,7 +18,8 @@ const STUDY_ABROAD = [
 const DISCOVER = [
   { href: "/about", label: "About us" },
   { href: "/founder", label: "Founder’s note" },
-  { href: "/journal", label: "Insights & guides" },
+  { href: "/journal", label: "Journal" },
+  { href: "/guides", label: "Guides" },
   { href: "/event", label: "Events" },
 ]
 
@@ -373,6 +374,20 @@ export async function MarketingFooter() {
               })}
             </div>
           </Reveal>
+        )}
+
+        {(b.accreditations?.length ?? 0) > 0 && (
+          <ul
+            aria-label="Registration and accreditation"
+            className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/12 py-6 text-xs text-emerald-100/75"
+          >
+            {b.accreditations.map((item) => (
+              <li key={item.name + item.reference}>
+                {item.name}
+                {item.reference && ` · ${item.reference}`}
+              </li>
+            ))}
+          </ul>
         )}
 
         {/* Bottom Legal & Colophon Bar */}

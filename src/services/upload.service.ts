@@ -49,6 +49,52 @@ export function getUploadTarget(userId: string, sub?: string): UploadTarget {
   }
 }
 
+export type ApplicationUploadTarget = UploadTarget & {
+  deliveryType: "authenticated"
+}
+
+/** Signed direct-to-Cloudinary upload target for public online application documents.
+ * Uses `type: "authenticated"` so every uploaded file (PDF, DOC, JPG, PNG) is
+ * strictly private on Cloudinary and only readable via the admin proxy route. */
+export function getApplicationUploadTarget(slot: string): ApplicationUploadTarget {
+  const keys = getCloudinaryKeys()
+  const timestamp = Math.round(Date.now() / 1000)
+  const now = new Date()
+  const ym = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`
+  const folder = `${UPLOAD.folderRoot}/applications/${ym}/${slot}`
+  const deliveryType = "authenticated" as const
+  const signature = getCloudinary().utils.api_sign_request(
+    { timestamp, folder, type: deliveryType },
+    keys.apiSecret
+  )
+
+  return {
+    provider: "cloudinary",
+    signature,
+    timestamp,
+    folder,
+    apiKey: keys.apiKey,
+    cloudName: keys.cloudName,
+    deliveryType,
+  }
+}
+
+/** Verifies a submitted application document URL/publicId belongs to our Cloudinary applications folder. */
+export function assertApplicationDocument(doc: { publicId: string; url: string }) {
+  const prefix = `${UPLOAD.folderRoot}/applications/`
+  if (!doc.publicId.startsWith(prefix)) {
+    throw AppError.badRequest("Invalid document reference")
+  }
+  const url = new URL(doc.url)
+  const { cloudName } = getCloudinaryKeys()
+  if (
+    url.hostname !== "res.cloudinary.com" ||
+    !url.pathname.startsWith(`/${cloudName}/`)
+  ) {
+    throw AppError.badRequest("Document must be hosted on our Cloudinary account")
+  }
+}
+
 /** Opens a stored image for streaming, or null when it does not exist. */
 export async function openMongoImage(id: string) {
   if (!Types.ObjectId.isValid(id)) return null
@@ -95,10 +141,35 @@ export async function assertOwnedImage(userId: string, image: UploadedImage) {
   }
 }
 
+/** Generates a short-lived Cloudinary API-signed download URL (supports both authenticated and upload delivery types). */
+export function getSignedApplicationDocumentUrl(
+  doc: {
+    publicId: string
+    resourceType: "raw" | "image"
+    deliveryType?: "upload" | "authenticated"
+    format?: string
+  },
+  options: { attachment?: boolean; forceFormat?: string } = {}
+): string {
+  const format =
+    options.forceFormat !== undefined
+      ? options.forceFormat
+      : doc.resourceType === "raw"
+        ? ""
+        : (doc.format ?? "")
+  return getCloudinary().utils.private_download_url(doc.publicId, format, {
+    resource_type: doc.resourceType,
+    type: doc.deliveryType ?? "upload",
+    attachment: options.attachment ?? false,
+    expires_at: Math.floor(Date.now() / 1000) + 300,
+  })
+}
+
 /** Best-effort cleanup; a failed delete must never fail the user's request. */
 export async function deleteImage(
   publicId: string,
-  resourceType: "image" | "video" = "image"
+  resourceType: "image" | "video" | "raw" = "image",
+  deliveryType: "upload" | "authenticated" = "upload"
 ) {
   try {
     if (isMongoImage(publicId)) {
@@ -108,6 +179,7 @@ export async function deleteImage(
       await getCloudinary().uploader.destroy(publicId, {
         invalidate: true,
         resource_type: resourceType,
+        type: deliveryType,
       })
     }
   } catch (error) {

@@ -1,5 +1,9 @@
+import { Suspense } from "react"
+
 import { MarketingFooter } from "@/components/marketing/footer"
+import { Tracking } from "@/components/analytics/tracking"
 import { MarketingHeader } from "@/components/marketing/header"
+import { WhatsAppButton } from "@/components/marketing/whatsapp-button"
 import { SmoothScroll } from "@/components/motion/smooth-scroll"
 
 /**
@@ -10,10 +14,15 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex flex-1 flex-col bg-white text-brand-charcoal selection:bg-brand-gold/30 selection:text-brand-forest [color-scheme:light]">
       <SmoothScroll>
-        <MarketingHeader />
+        {/* The header reads the pathname, which needs a boundary on dynamic routes. */}
+        <Suspense fallback={null}>
+          <MarketingHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <MarketingFooter />
       </SmoothScroll>
+      <WhatsAppButton />
+      <Tracking />
     </div>
   )
 }

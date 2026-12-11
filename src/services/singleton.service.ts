@@ -3,7 +3,14 @@ import "server-only"
 import { AppError } from "@/lib/api/errors"
 import type { SingletonDef } from "@/lib/cms/types"
 import { connectDB } from "@/lib/db/mongoose"
-import { ABOUT_DEFAULTS, BUSINESS_DEFAULTS, HOME_DEFAULTS, PRIVACY_DEFAULTS, TERMS_DEFAULTS } from "@/data/site-content"
+import {
+  ABOUT_DEFAULTS,
+  BUSINESS_DEFAULTS,
+  ELIGIBILITY_QUIZ_DEFAULTS,
+  HOME_DEFAULTS,
+  PRIVACY_DEFAULTS,
+  TERMS_DEFAULTS,
+} from "@/data/site-content"
 
 /**
  * Single editable documents (page copy, business details), stored in the
@@ -14,6 +21,7 @@ import { ABOUT_DEFAULTS, BUSINESS_DEFAULTS, HOME_DEFAULTS, PRIVACY_DEFAULTS, TER
 export const SINGLETON_DEFAULTS: Record<string, Record<string, unknown>> = {
   home: HOME_DEFAULTS,
   about: ABOUT_DEFAULTS,
+  "eligibility-quiz": ELIGIBILITY_QUIZ_DEFAULTS,
   business: BUSINESS_DEFAULTS,
   privacy: PRIVACY_DEFAULTS,
   terms: TERMS_DEFAULTS,

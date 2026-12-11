@@ -1,29 +1,56 @@
-import Link from "next/link"
+import {
+  MarketingHeaderClient,
+  type HeaderSocialItem,
+  type HeaderSocialKey,
+} from "@/components/marketing/header-client"
+import { getBusiness } from "@/services/content.service"
 
-import { GoldButton } from "@/components/marketing/gold-button"
-import { Logo } from "@/components/marketing/logo"
-import { NAV_LINKS } from "@/config/marketing"
+const SOCIAL_PLATFORMS: ReadonlyArray<{ key: HeaderSocialKey; label: string }> = [
+  { key: "facebook", label: "Facebook" },
+  { key: "instagram", label: "Instagram" },
+  { key: "youtube", label: "YouTube" },
+  { key: "tiktok", label: "TikTok" },
+  { key: "linkedin", label: "LinkedIn" },
+]
 
-export function MarketingHeader() {
+function firstValue(value: string) {
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 shadow-[0_1px_10px_rgba(0,0,0,0.03)] backdrop-blur-md transition-colors hover:border-gray-200/80">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-12">
-        <Logo priority />
-        <nav className="hidden items-center gap-4 text-xs font-medium text-gray-600 md:flex lg:gap-6 lg:text-sm">
-          {NAV_LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="nav-link-draw py-1 whitespace-nowrap transition-colors hover:text-brand-forest"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <GoldButton href="/online-consultation" size="sm">
-          Speak with us
-        </GoldButton>
-      </div>
-    </header>
+    value
+      .split(/[\n,]/)
+      .map((item) => item.trim())
+      .find(Boolean) ?? ""
+  )
+}
+
+export async function MarketingHeader() {
+  const b = await getBusiness()
+  const primaryBranch = b.branches?.[0]
+
+  const phone = (primaryBranch ? firstValue(primaryBranch.phones) : "") || b.phone
+  const email = (primaryBranch ? firstValue(primaryBranch.emails) : "") || b.email
+  const address = primaryBranch?.address || b.address
+  const hours = primaryBranch?.hours || b.hours
+
+  const configured = SOCIAL_PLATFORMS.filter((s) => Boolean(b[s.key]))
+  const activePlatforms = configured.length > 0 ? configured : SOCIAL_PLATFORMS.slice(0, 4)
+
+  const socials: HeaderSocialItem[] = activePlatforms.map((s) => {
+    const url = b[s.key]
+    return url
+      ? { key: s.key, label: s.label, href: url, external: true }
+      : { key: s.key, label: s.label, href: "/contact", external: false }
+  })
+
+  return (
+    <MarketingHeaderClient
+      info={{
+        phone,
+        email,
+        address,
+        hours,
+        whatsappUrl: b.whatsappUrl,
+        socials,
+      }}
+    />
   )
 }

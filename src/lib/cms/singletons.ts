@@ -275,6 +275,10 @@ export const business = defineSingleton({
       )
       .max(12)
       .default([]),
+    accreditations: z
+      .array(z.object({ name: text(120), reference: text(80) }))
+      .max(12)
+      .default([]),
     facebook: url(),
     instagram: url(),
     youtube: url(),
@@ -335,6 +339,25 @@ export const business = defineSingleton({
             { name: "phones", label: "Phone numbers", type: "textarea" },
             { name: "emails", label: "Email addresses", type: "textarea" },
             { name: "mapUrl", label: "Google Maps link", type: "text", wide: true },
+          ],
+        },
+      ],
+    },
+    {
+      title: "Accreditations and registration",
+      description:
+        "Shown on the about page and footer. Leave empty to hide. Only list approvals you can prove.",
+      fields: [
+        {
+          type: "repeater",
+          name: "accreditations",
+          label: "Accreditations",
+          itemLabel: "Accreditation",
+          max: 12,
+          wide: true,
+          fields: [
+            { name: "name", label: "Name, e.g. Ministry of Education approval", type: "text" },
+            { name: "reference", label: "Registration or certificate number", type: "text" },
           ],
         },
       ],
@@ -553,13 +576,174 @@ const legal = (key: string, title: string, path: string) =>
 export const privacy = legal("privacy", "Privacy policy", "/privacy")
 export const terms = legal("terms", "Terms & conditions", "/terms")
 
+export const eligibilityQuiz = defineSingleton({
+  key: "eligibility-quiz",
+  title: "Eligibility quiz page",
+  description:
+    "Shareable Facebook marketing page at /eligibility-check with a configurable clickbait hook question, quiz copy and social share preview.",
+  permission: "content.manage",
+  publicPath: "/eligibility-check",
+  cacheTags: ["page-eligibility-quiz"],
+  schema: z.object({
+    hookEnabled: z.boolean().default(true),
+    hookBadge: z.string().trim().max(60).default(""),
+    hookHeadline: text(140),
+    hookSubheadline: text(240),
+    hookQuestion: text(180),
+    hookOptions: z
+      .array(
+        z.object({
+          label: text(100),
+          hint: z.string().trim().max(80).default(""),
+          revealTitle: text(100),
+          revealBody: text(280),
+        })
+      )
+      .min(2, "Add at least 2 options")
+      .max(4),
+    hookCtaLabel: text(50),
+    quizEyebrow: text(60),
+    quizTitle: text(80),
+    quizSubtitle: text(220),
+    captureTitle: text(100),
+    captureSubtitle: text(220),
+    trustPoints: z.array(z.string().trim().min(1).max(60)).max(4),
+    seoTitle: text(70),
+    seoDescription: text(160),
+    shareImage: imageUrl().default(null),
+  }),
+  sections: [
+    {
+      title: "Clickbait hook question",
+      description:
+        "Shown first on /eligibility-check to catch Facebook viewers' interest before the 6 eligibility questions.",
+      fields: [
+        {
+          type: "boolean",
+          name: "hookEnabled",
+          label: "Show clickbait hook question first",
+          help: "Turn off to start visitors directly on Question 1 of the 6-question eligibility quiz.",
+          wide: true,
+        },
+        {
+          type: "text",
+          name: "hookBadge",
+          label: "Badge above headline",
+          wide: true,
+          help: "Short gold label, e.g. 2027 Study Abroad Check · Free. Leave empty to hide.",
+        },
+        {
+          type: "textarea",
+          name: "hookHeadline",
+          label: "Hook headline",
+          rows: 2,
+          wide: true,
+          help: "Wrap words in *asterisks* to highlight them in gold italic, e.g. Think you need *25 Lakhs* to study abroad?",
+        },
+        {
+          type: "textarea",
+          name: "hookSubheadline",
+          label: "Subheadline",
+          rows: 2,
+          wide: true,
+        },
+        {
+          type: "text",
+          name: "hookQuestion",
+          label: "Clickbait quiz question",
+          wide: true,
+          help: "The teaser question viewers tap to reveal the answer and unlock the full quiz.",
+        },
+        {
+          type: "repeater",
+          name: "hookOptions",
+          label: "Answer choices & instant reveals",
+          itemLabel: "Option",
+          max: 4,
+          wide: true,
+          fields: [
+            { name: "label", label: "Choice label", type: "text", wide: true },
+            { name: "hint", label: "Short sub-label (optional)", type: "text", wide: true },
+            { name: "revealTitle", label: "Instant reveal headline", type: "text", wide: true },
+            { name: "revealBody", label: "Instant reveal message", type: "textarea", wide: true },
+          ],
+        },
+        {
+          type: "text",
+          name: "hookCtaLabel",
+          label: "Button after reveal",
+          help: "Label for the button that starts the 6-question eligibility quiz.",
+        },
+      ],
+    },
+    {
+      title: "Quiz & lead capture copy",
+      description: "Headlines shown during the 6 eligibility questions and WhatsApp capture step.",
+      fields: [
+        { type: "text", name: "quizEyebrow", label: "Quiz eyebrow" },
+        { type: "text", name: "quizTitle", label: "Quiz heading" },
+        { type: "textarea", name: "quizSubtitle", label: "Quiz intro", rows: 2, wide: true },
+        { type: "text", name: "captureTitle", label: "Lead capture heading", wide: true },
+        {
+          type: "textarea",
+          name: "captureSubtitle",
+          label: "Lead capture intro",
+          rows: 2,
+          wide: true,
+        },
+        {
+          type: "list",
+          name: "trustPoints",
+          label: "Trust points",
+          max: 4,
+          wide: true,
+          help: "Short reassuring facts shown alongside the quiz.",
+        },
+      ],
+    },
+    {
+      title: "Facebook & social share preview",
+      description:
+        "Controls how /eligibility-check appears when shared on Facebook, WhatsApp or Messenger.",
+      fields: [
+        {
+          type: "text",
+          name: "seoTitle",
+          label: "Share & page title",
+          wide: true,
+          help: "Up to 70 characters. This appears as the bold link headline on Facebook.",
+        },
+        {
+          type: "textarea",
+          name: "seoDescription",
+          label: "Share description",
+          rows: 2,
+          wide: true,
+          help: "Up to 160 characters.",
+        },
+        {
+          type: "image",
+          name: "shareImage",
+          label: "Facebook share image",
+          wide: true,
+          help: "Recommended 1200 × 630 px landscape image for Facebook link previews.",
+        },
+      ],
+    },
+  ],
+})
+
 /** Editable pages shown under Admin → Pages. Business details has its own menu item. */
-export const PAGES = { home, about, privacy, terms } satisfies Record<
+export const PAGES = { home, about, eligibilityQuiz, privacy, terms } satisfies Record<
   string,
   SingletonDef
 >
 export const SINGLETONS = { ...PAGES, business } satisfies Record<string, SingletonDef>
 
 export function getSingleton(key: string): SingletonDef | null {
-  return (SINGLETONS as Record<string, SingletonDef>)[key] ?? null
+  return (
+    Object.values(SINGLETONS).find((def) => def.key === key) ??
+    (SINGLETONS as Record<string, SingletonDef>)[key] ??
+    null
+  )
 }

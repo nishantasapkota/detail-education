@@ -4,10 +4,18 @@
  *
  *   pnpm db:seed               add anything missing
  *   pnpm db:seed --articles    also reset the sample journal articles to their seed text
+ *   pnpm db:seed --drafts      only add the unpublished drafts in src/data/draft-content.ts
+ *   pnpm db:seed --quiz        only add the starter quiz countries
  */
 import mongoose from "mongoose"
 
 import { DEFAULT_DESTINATIONS } from "../src/data/destinations.ts"
+import {
+  DRAFT_ARTICLES,
+  DRAFT_DESTINATIONS,
+  DRAFT_TEST_PREP,
+} from "../src/data/draft-content.ts"
+import { DEFAULT_QUIZ_COUNTRIES } from "../src/data/quiz-countries.ts"
 import { DOCUMENTATION_COUNTRY_ORDER } from "../src/config/documentation.ts"
 import { DOCUMENTATION_TIMELINES } from "../src/data/documentation-timelines.ts"
 import { SEED_STUDY_COURSES } from "../src/data/seed-courses.ts"
@@ -15,6 +23,7 @@ import { SEED_OFFERING_SERVICES } from "../src/data/seed-services.ts"
 import {
   ABOUT_DEFAULTS,
   BUSINESS_DEFAULTS,
+  ELIGIBILITY_QUIZ_DEFAULTS,
   HOME_DEFAULTS,
   PRIVACY_DEFAULTS,
   SEED_ARTICLES,
@@ -77,6 +86,26 @@ async function seed(
   console.log(
     `${collection.padEnd(14)} ${added} added, ${updated} reset, ${rows.length - added - updated} untouched`
   )
+}
+
+if (process.argv.includes("--quiz")) {
+  await seed("quiz_countries", "name", DEFAULT_QUIZ_COUNTRIES)
+  await mongoose.disconnect()
+  console.log("Quiz countries added. Edit them in Admin → Quiz countries.")
+  process.exit(0)
+}
+
+if (process.argv.includes("--drafts")) {
+  await seed("destinations", "slug", DRAFT_DESTINATIONS)
+  await seed("courses", "slug", DRAFT_TEST_PREP)
+  await seed(
+    "articles",
+    "slug",
+    DRAFT_ARTICLES.map((article) => ({ ...article, publishedAt: now }))
+  )
+  await mongoose.disconnect()
+  console.log("Drafts added unpublished. Review them in the admin.")
+  process.exit(0)
 }
 
 await seed(
@@ -148,6 +177,7 @@ await seed(
 const singletons = {
   home: HOME_DEFAULTS,
   about: ABOUT_DEFAULTS,
+  "eligibility-quiz": ELIGIBILITY_QUIZ_DEFAULTS,
   business: BUSINESS_DEFAULTS,
   privacy: PRIVACY_DEFAULTS,
   terms: TERMS_DEFAULTS,

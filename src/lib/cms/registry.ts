@@ -5,6 +5,7 @@ import { documentation } from "@/lib/cms/resources/documentation"
 import { events } from "@/lib/cms/resources/events"
 import { partners } from "@/lib/cms/resources/partners"
 import { processSteps } from "@/lib/cms/resources/process-steps"
+import { quizCountries } from "@/lib/cms/resources/quiz-countries"
 import { services } from "@/lib/cms/resources/services"
 import { team } from "@/lib/cms/resources/team"
 import { testPrep } from "@/lib/cms/resources/test-prep"
@@ -28,6 +29,7 @@ export const RESOURCES = {
   visas: visaSuccesses,
   "video-stories": videoStories,
   events,
+  "quiz-countries": quizCountries,
 } satisfies Record<string, ResourceDef>
 
 export type ResourceKey = keyof typeof RESOURCES

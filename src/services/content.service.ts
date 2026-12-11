@@ -9,6 +9,7 @@ import {
 import {
   ABOUT_DEFAULTS,
   BUSINESS_DEFAULTS,
+  ELIGIBILITY_QUIZ_DEFAULTS,
   HOME_DEFAULTS,
   SEED_COURSES,
   SEED_SERVICES,
@@ -17,13 +18,29 @@ import {
 } from "@/data/site-content"
 import { COURSE_FIELDS, SEED_STUDY_COURSES } from "@/data/seed-courses"
 import { SERVICE_CATEGORIES, SEED_OFFERING_SERVICES } from "@/data/seed-services"
+import { DEFAULT_QUIZ_COUNTRIES } from "@/data/quiz-countries"
+import type { QuizCountry } from "@/lib/eligibility-quiz"
 import {
   DOCUMENTATION_TIMELINES,
   type DocumentationTimelineData,
 } from "@/data/documentation-timelines"
+import type { ArticleType } from "@/lib/article-types"
+import {
+  courseFacets,
+  matchesCourse,
+  type CourseFilters,
+  type CourseRequirements,
+} from "@/lib/course-filters"
 import { ARTICLE_CATEGORIES } from "@/lib/cms/resources/articles"
 import { serializeDoc, type CmsDoc } from "@/lib/cms/serialize"
-import { about, business, home, privacy, terms } from "@/lib/cms/singletons"
+import {
+  about,
+  business,
+  eligibilityQuiz,
+  home,
+  privacy,
+  terms,
+} from "@/lib/cms/singletons"
 import { connectDB } from "@/lib/db/mongoose"
 import { readSingletonValues } from "@/services/singleton.service"
 import type {
@@ -48,6 +65,7 @@ import type { VisaDirectoryPage, VisaFilterOption } from "@/types/visa"
 
 export type HomeContent = typeof HOME_DEFAULTS
 export type AboutContent = typeof ABOUT_DEFAULTS
+export type EligibilityQuizContent = typeof ELIGIBILITY_QUIZ_DEFAULTS
 export type BusinessContent = typeof BUSINESS_DEFAULTS & { whatsappUrl: string }
 
 export type ProcessStep = {
@@ -80,7 +98,7 @@ export type TestPrepCourse = {
   duration: string
   fee: string | null
 }
-export type Course = {
+export type Course = CourseRequirements & {
   slug: string
   title: string
   field: string
@@ -143,6 +161,7 @@ export type TeamMember = {
   featured: boolean
 }
 export type Article = {
+  type?: ArticleType
   slug: string
   title: string
   category: string
@@ -201,6 +220,33 @@ async function withFallback<T>(
 const pick = <T>(doc: CmsDoc, keys: (keyof T)[]) =>
   Object.fromEntries(keys.map((k) => [k, doc[k as string] ?? null])) as T
 
+/** Countries the eligibility quiz can recommend, in admin order. */
+export async function getQuizCountries(): Promise<QuizCountry[]> {
+  "use cache"
+  cacheLife("days")
+  cacheTag("quiz-countries")
+  return withFallback<QuizCountry>(
+    "quiz countries",
+    async () =>
+      (await find("quiz_countries", { published: true }, { order: 1, name: 1 })).map(
+        (d) =>
+          pick<QuizCountry>(d, [
+            "name",
+            "studyLevels",
+            "academics",
+            "english",
+            "budget",
+            "gap",
+            "priorities",
+            "highlights",
+            "scholarshipNote",
+            "dependentNote",
+          ])
+      ),
+    () => DEFAULT_QUIZ_COUNTRIES
+  )
+}
+
 export async function getHomeContent(): Promise<HomeContent> {
   "use cache"
   cacheLife("days")
@@ -215,12 +261,25 @@ export async function getAboutContent(): Promise<AboutContent> {
   return readSingletonValues<AboutContent>(about)
 }
 
+export async function getEligibilityQuizContent(): Promise<EligibilityQuizContent> {
+  "use cache"
+  cacheLife("days")
+  cacheTag("page-eligibility-quiz")
+  return readSingletonValues<EligibilityQuizContent>(eligibilityQuiz)
+}
+
 export async function getBusiness(): Promise<BusinessContent> {
   "use cache"
   cacheLife("days")
   cacheTag("business")
   const values = await readSingletonValues<typeof BUSINESS_DEFAULTS>(business)
-  return { ...values, whatsappUrl: `https://wa.me/${values.whatsappNumber}` }
+  const greeting = encodeURIComponent(
+    "Hello Detail Education, I would like to know more about studying abroad."
+  )
+  return {
+    ...values,
+    whatsappUrl: `https://wa.me/${values.whatsappNumber}?text=${greeting}`,
+  }
 }
 
 export async function getLegalPage(
@@ -381,8 +440,30 @@ function mapCourseDoc(d: CmsDoc): Course {
     order: Number(d.order ?? 0),
     seoTitle: (d.seoTitle as string | null) ?? null,
     seoDescription: (d.seoDescription as string | null) ?? null,
+    ...requirementsOf(d as Record<string, unknown>),
   }
 }
+
+/** Courses saved before these fields existed simply have none. */
+function requirementsOf(d: Record<string, unknown>): CourseRequirements {
+  const list = (value: unknown) => (Array.isArray(value) ? value.map(String) : [])
+  const text = (value: unknown) => String(value ?? "")
+  return {
+    levels: list(d.levels),
+    intakes: list(d.intakes),
+    tuitionBand: text(d.tuitionBand),
+    tuitionNote: text(d.tuitionNote),
+    minIelts: text(d.minIelts),
+    noTestAccepted: Boolean(d.noTestAccepted),
+    academicRequirement: text(d.academicRequirement),
+    scholarship: Boolean(d.scholarship),
+    scholarshipNote: text(d.scholarshipNote),
+  }
+}
+
+/** Starter courses carry no requirement data. */
+const seedCourses = (): Course[] =>
+  SEED_STUDY_COURSES.map((course) => ({ ...course, ...requirementsOf({}) }))
 
 /** Study abroad academic courses shown on /courses and /courses/[slug]. */
 export async function getCourses(): Promise<Course[]> {
@@ -395,7 +476,7 @@ export async function getCourses(): Promise<Course[]> {
       (await find("study_courses", { published: true }, { order: 1, title: 1 })).map(
         mapCourseDoc
       ),
-    () => SEED_STUDY_COURSES
+    seedCourses
   )
 }
 
@@ -610,6 +691,7 @@ export async function getEvent(slug: string): Promise<PublicEventDetail | null> 
 }
 
 const ARTICLE_KEYS: (keyof Article)[] = [
+  "type",
   "slug",
   "title",
   "category",
@@ -625,6 +707,7 @@ const ARTICLE_KEYS: (keyof Article)[] = [
 ]
 
 const JOURNAL_CARD_KEYS: (keyof import("@/types/journal").JournalArticleCard)[] = [
+  "type",
   "slug",
   "title",
   "category",
@@ -636,6 +719,11 @@ const JOURNAL_CARD_KEYS: (keyof import("@/types/journal").JournalArticleCard)[] 
 ]
 
 const livingArticles = () => ({ status: "published", publishedAt: { $lte: new Date() } })
+
+/** Mongo condition for one type; entries without a type are blog posts. */
+const ofType = (type: ArticleType) => ({
+  type: type === "guide" ? "guide" : { $ne: "guide" },
+})
 
 const JOURNAL_PAGE_SIZE = 9
 
@@ -655,7 +743,7 @@ function emptyJournalDirectory(
 }
 
 /** Cached filter counts shared by the server-rendered journal and API requests. */
-async function getJournalFilterOptions(): Promise<{
+async function getJournalFilterOptions(type: ArticleType): Promise<{
   categories: JournalFilterOption[]
   years: JournalFilterOption[]
 }> {
@@ -673,7 +761,7 @@ async function getJournalFilterOptions(): Promise<{
         categories: { _id: string; count: number }[]
         years: { _id: number; count: number }[]
       }>([
-        { $match: livingArticles() },
+        { $match: { ...livingArticles(), ...ofType(type) } },
         {
           $facet: {
             categories: [
@@ -714,18 +802,20 @@ function escapeRegex(value: string) {
 
 /** Server-side search, filtering and pagination for published journal cards. */
 export async function getJournalDirectoryPage({
+  type = "blog",
   q = "",
   category,
   year,
   page = 1,
 }: {
+  type?: ArticleType
   q?: string
   category?: string
   year?: number
   page?: number
 } = {}): Promise<JournalDirectoryPage> {
   const currentPage = Math.max(1, Math.floor(page))
-  const filters = await getJournalFilterOptions()
+  const filters = await getJournalFilterOptions(type)
 
   if (!process.env.MONGODB_URI) {
     return emptyJournalDirectory(currentPage, filters.categories, filters.years)
@@ -741,6 +831,7 @@ export async function getJournalDirectoryPage({
   const mongoFilter: Record<string, unknown> = {
     status: "published",
     publishedAt,
+    ...ofType(type),
   }
   if (category) mongoFilter.category = category
   const normalizedQuery = q.trim().slice(0, 100)
@@ -784,11 +875,13 @@ export async function getJournalDirectoryPage({
 }
 
 /** Cached first page so the public directory remains server-rendered and indexable. */
-export async function getInitialJournalDirectoryPage(): Promise<JournalDirectoryPage> {
+export async function getInitialJournalDirectoryPage(
+  type: ArticleType = "blog"
+): Promise<JournalDirectoryPage> {
   "use cache"
   cacheLife("hours")
   cacheTag("articles")
-  return getJournalDirectoryPage()
+  return getJournalDirectoryPage({ type })
 }
 
 /**
@@ -796,7 +889,7 @@ export async function getInitialJournalDirectoryPage(): Promise<JournalDirectory
  * so an empty journal simply hides its home section.
  */
 export async function getArticles(
-  options: { limit?: number; featuredFirst?: boolean } = {}
+  options: { type?: ArticleType; limit?: number; featuredFirst?: boolean } = {}
 ): Promise<Article[]> {
   "use cache"
   cacheLife("hours")
@@ -806,7 +899,11 @@ export async function getArticles(
     const sort: Record<string, 1 | -1> = options.featuredFirst
       ? { featured: -1, publishedAt: -1 }
       : { publishedAt: -1 }
-    const docs = await find("articles", livingArticles(), sort, options.limit ?? 0)
+    const filter = {
+      ...livingArticles(),
+      ...(options.type ? ofType(options.type) : {}),
+    }
+    const docs = await find("articles", filter, sort, options.limit ?? 0)
     return docs.map((d) => pick<Article>(d, ARTICLE_KEYS))
   } catch (error) {
     console.error("[content] articles read failed", error)
@@ -858,164 +955,33 @@ function toServiceCard(service: Service): ServiceDirectoryCard {
   }
 }
 
-function buildFallbackCourseDirectory({
-  q = "",
-  field,
-  destination,
-  page = 1,
-}: {
-  q?: string
-  field?: string
-  destination?: string
-  page?: number
-}): CourseDirectoryPage {
-  const all = SEED_STUDY_COURSES.filter((c) => c.published)
-  const fieldCounts = new Map<string, number>()
-  const destCounts = new Map<string, number>()
-  for (const item of all) {
-    fieldCounts.set(item.field, (fieldCounts.get(item.field) ?? 0) + 1)
-    for (const d of item.destinations) {
-      destCounts.set(d, (destCounts.get(d) ?? 0) + 1)
-    }
+/** Server-side search, filtering, facets, and pagination for /courses and /api/courses. */
+export async function getCourseDirectoryPage(
+  filters: CourseFilters & { page?: number } = {}
+): Promise<CourseDirectoryPage> {
+  const page = Math.max(1, Math.floor(filters.page ?? 1))
+  // The catalogue is small and already cached, so filtering happens in memory.
+  const all = await getCourses()
+  const matched = all.filter((course) => matchesCourse(course, filters))
+  const tally = (values: string[]) => {
+    const counts = new Map<string, number>()
+    for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+    return [...counts]
+      .filter(([value]) => value)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([value, count]) => ({ value, count }))
   }
-  const normalizedQuery = q.trim().toLowerCase()
-  const filtered = all.filter((item) => {
-    if (field && item.field !== field) return false
-    if (destination && !item.destinations.includes(destination)) return false
-    if (!normalizedQuery) return true
-    const haystack = [
-      item.title,
-      item.field,
-      item.level,
-      item.duration,
-      item.summary,
-      ...item.destinations,
-      ...item.highlights,
-    ]
-      .join(" ")
-      .toLowerCase()
-    return haystack.includes(normalizedQuery)
-  })
   const start = (page - 1) * DIRECTORY_PAGE_SIZE
+
   return {
-    items: filtered.slice(start, start + DIRECTORY_PAGE_SIZE).map(toCourseCard),
-    total: filtered.length,
+    items: matched.slice(start, start + DIRECTORY_PAGE_SIZE).map(toCourseCard),
+    total: matched.length,
     totalAll: all.length,
     page,
     pageSize: DIRECTORY_PAGE_SIZE,
-    fields: COURSE_FIELDS.flatMap((value) => {
-      const count = fieldCounts.get(value) ?? 0
-      return count > 0 ? [{ value, count }] : []
-    }),
-    destinations: Array.from(destCounts.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([value, count]) => ({ value, count })),
-  }
-}
-
-/** Server-side search, filtering, facets, and pagination for /courses and /api/courses. */
-export async function getCourseDirectoryPage({
-  q = "",
-  field,
-  destination,
-  page = 1,
-}: {
-  q?: string
-  field?: string
-  destination?: string
-  page?: number
-} = {}): Promise<CourseDirectoryPage> {
-  const currentPage = Math.max(1, Math.floor(page))
-  if (!process.env.MONGODB_URI) {
-    return buildFallbackCourseDirectory({ q, field, destination, page: currentPage })
-  }
-
-  const mongoFilter: Record<string, unknown> = { published: true }
-  if (field) mongoFilter.field = field
-  if (destination) mongoFilter.destinations = destination
-  const normalizedQuery = q.trim().slice(0, 100)
-  if (normalizedQuery) {
-    const searchExpression = { $regex: escapeRegex(normalizedQuery), $options: "i" }
-    mongoFilter.$or = [
-      "title",
-      "field",
-      "level",
-      "duration",
-      "summary",
-      "body",
-      "destinations",
-      "highlights",
-    ].map((key) => ({ [key]: searchExpression }))
-  }
-
-  try {
-    const conn = await connectDB()
-    const collection = conn.connection.collection("study_courses")
-    const totalAll = await collection.countDocuments({ published: true })
-    if (totalAll === 0) {
-      return buildFallbackCourseDirectory({ q, field, destination, page: currentPage })
-    }
-
-    const [[facets], rows, total] = await Promise.all([
-      collection
-        .aggregate<{
-          fields: { _id: string; count: number }[]
-          destinations: { _id: string; count: number }[]
-        }>([
-          { $match: { published: true } },
-          {
-            $facet: {
-              fields: [
-                { $group: { _id: "$field", count: { $sum: 1 } } },
-                { $sort: { _id: 1 } },
-              ],
-              destinations: [
-                { $unwind: "$destinations" },
-                { $group: { _id: "$destinations", count: { $sum: 1 } } },
-                { $sort: { _id: 1 } },
-              ],
-            },
-          },
-        ])
-        .toArray(),
-      collection
-        .find(mongoFilter)
-        .sort({ order: 1, title: 1 })
-        .skip((currentPage - 1) * DIRECTORY_PAGE_SIZE)
-        .limit(DIRECTORY_PAGE_SIZE)
-        .toArray(),
-      collection.countDocuments(mongoFilter),
-    ])
-
-    const fieldCountMap = new Map(
-      (facets?.fields ?? []).map((item) => [item._id, Number(item.count)])
-    )
-    const fields: CourseFilterOption[] = COURSE_FIELDS.flatMap((value) => {
-      const count = fieldCountMap.get(value) ?? 0
-      return count > 0 ? [{ value, count }] : []
-    })
-    for (const [value, count] of fieldCountMap.entries()) {
-      if (value && count > 0 && !fields.some((f) => f.value === value)) {
-        fields.push({ value, count })
-      }
-    }
-
-    const destinations: CourseFilterOption[] = (facets?.destinations ?? [])
-      .filter((item) => Boolean(item._id))
-      .map((item) => ({ value: String(item._id), count: Number(item.count) }))
-
-    return {
-      items: rows.map((row) => toCourseCard(mapCourseDoc(serializeDoc(row)))),
-      total,
-      totalAll,
-      page: currentPage,
-      pageSize: DIRECTORY_PAGE_SIZE,
-      fields,
-      destinations,
-    }
-  } catch (error) {
-    console.error("[content] course directory read failed; using defaults", error)
-    return buildFallbackCourseDirectory({ q, field, destination, page: currentPage })
+    fields: tally(all.map((course) => course.field)),
+    destinations: tally(all.flatMap((course) => course.destinations)),
+    ...courseFacets(all),
   }
 }
 

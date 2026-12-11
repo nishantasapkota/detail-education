@@ -92,165 +92,65 @@ export const ELIGIBILITY_QUESTIONS: {
 ]
 
 export type EligibilityMatch = {
-  topCountry: "Cyprus" | "United Kingdom" | "New Zealand" | "Finland"
-  backupCountry: "Cyprus" | "United Kingdom" | "New Zealand" | "Finland"
+  topCountry: string
+  /** Empty when only one country fits the study level. */
+  backupCountry: string
   scholarshipEstimate: string
   highlights: string[]
   foundation: boolean
   dependentNotice: string | null
 }
 
-const HIGHLIGHTS: Record<EligibilityMatch["topCountry"], string[]> = {
-  Cyprus: [
-    "Budget-friendly tuition options in Europe",
-    "Some universities offer flexible English entry routes",
-    "British-style degrees at selected EU campuses",
-  ],
-  "United Kingdom": [
-    "One-year master’s programmes can reduce study time",
-    "Scholarships may be available at participating universities",
-    "A wide choice of globally recognized degrees",
-  ],
-  "New Zealand": [
-    "Strong post-study work options for eligible qualifications",
-    "Partner work options may be available for some programmes",
-    "Research-led universities and a welcoming student environment",
-  ],
-  Finland: [
-    "A European study experience with scholarship opportunities",
-    "Family applications may be possible subject to visa requirements",
-    "A strong environment for technology and innovation",
-  ],
+/** One recommendable country and the quiz answers it suits. */
+export type QuizCountry = {
+  name: string
+  studyLevels: string[]
+  academics: string[]
+  english: string[]
+  budget: string[]
+  gap: string[]
+  priorities: string[]
+  highlights: string[]
+  scholarshipNote: string
+  dependentNote: string
 }
 
-/** Deterministic profile matching; special routing rules take precedence over scores. */
-export function matchEligibility(answers: EligibilityAnswers): EligibilityMatch {
-  const scores: Record<EligibilityMatch["topCountry"], number> = {
-    Cyprus: 0,
-    "United Kingdom": 0,
-    "New Zealand": 0,
-    Finland: 0,
-  }
+function score(country: QuizCountry, answers: EligibilityAnswers) {
+  let total = 0
+  if (country.academics.includes(answers.academics)) total += 3
+  if (country.english.includes(answers.english)) total += 3
+  if (country.budget.includes(answers.budget)) total += 3
+  if (country.gap.includes(answers.gap)) total += 1
+  if (country.priorities.includes(answers.priority)) total += 3
+  return total
+}
 
-  if (answers.studyLevel === "masters") {
-    scores["United Kingdom"] += 1
-    scores["New Zealand"] += 2
-    scores.Finland += 2
-  } else if (answers.studyLevel === "bachelor") {
-    scores["New Zealand"] += 1
-  } else {
-    scores.Cyprus += 2
-  }
+/**
+ * Countries offering the study level, ranked by how many answers they suit.
+ * `countries` must be non-empty and in admin order, which breaks ties.
+ */
+export function matchEligibility(
+  answers: EligibilityAnswers,
+  countries: QuizCountry[]
+): EligibilityMatch {
+  const offering = countries.filter((c) => c.studyLevels.includes(answers.studyLevel))
+  const [top, backup] = (offering.length > 0 ? offering : countries)
+    .map((country) => ({ country, total: score(country, answers) }))
+    .sort((a, b) => b.total - a.total)
+    .map((item) => item.country)
 
-  if (answers.academics === "high") {
-    scores["United Kingdom"] += 2
-    scores["New Zealand"] += 3
-    scores.Finland += 3
-  } else if (answers.academics === "mid") {
-    scores["United Kingdom"] += 2
-    scores["New Zealand"] += 2
-    scores.Finland += 2
-  } else if (answers.academics === "low") {
-    scores.Cyprus += 2
-    scores["United Kingdom"] += 1
-  } else {
-    scores.Cyprus += 2
-  }
-
-  if (answers.gap === "fresh") scores["New Zealand"] += 2
-  if (answers.gap === "oneToThree") {
-    scores.Cyprus += 1
-    scores["New Zealand"] += 1
-  }
-  if (answers.gap === "overThree") scores.Cyprus += 3
-
-  if (answers.english === "high") {
-    scores["United Kingdom"] += 2
-    scores["New Zealand"] += 3
-    scores.Finland += 2
-    scores.Cyprus += 1
-  } else if (answers.english === "mid") {
-    scores.Cyprus += 3
-    scores["United Kingdom"] += 2
-    scores["New Zealand"] += 1
-    scores.Finland += 1
-  } else {
-    scores.Cyprus += 4
-  }
-
-  if (answers.budget === "low") {
-    scores.Cyprus += 5
-    scores.Finland += 1
-  } else if (answers.budget === "moderate") {
-    scores.Finland += 3
-    scores.Cyprus += 2
-  } else {
-    scores["United Kingdom"] += 3
-    scores["New Zealand"] += 3
-    scores.Finland += 1
-  }
-
-  if (answers.priority === "affordable") scores.Cyprus += 5
-  if (answers.priority === "work") {
-    scores["New Zealand"] += 5
-    scores["United Kingdom"] += 1
-  }
-  if (answers.priority === "spouse") {
-    scores["New Zealand"] += answers.studyLevel === "masters" ? 6 : 3
-    scores.Finland += answers.studyLevel === "masters" ? 5 : 3
-  }
-  if (answers.priority === "fast") scores["United Kingdom"] += 4
-
-  const ranking = (Object.keys(scores) as EligibilityMatch["topCountry"][]).sort(
-    (a, b) => scores[b] - scores[a]
-  )
-
-  const spouseMasterPriority =
-    answers.priority === "spouse" && answers.studyLevel === "masters"
-
-  if (answers.english === "notTaken" && answers.budget === "low") {
-    const remaining = ranking.filter((country) => country !== "Cyprus")
-    if (spouseMasterPriority) {
-      ranking.splice(
-        0,
-        ranking.length,
-        "Cyprus",
-        "New Zealand",
-        "Finland",
-        ...remaining.filter(
-          (country) => country !== "New Zealand" && country !== "Finland"
-        )
-      )
-    } else {
-      ranking.splice(0, ranking.length, "Cyprus", ...remaining)
-    }
-  } else if (spouseMasterPriority) {
-    ranking.splice(
-      0,
-      ranking.length,
-      "New Zealand",
-      "Finland",
-      ...ranking.filter((country) => country !== "New Zealand" && country !== "Finland")
-    )
-  }
-
-  const topCountry = ranking[0]
-  const scholarshipEstimate =
-    topCountry === "United Kingdom" && answers.academics === "high"
-      ? "Potentially £3,000–£5,000 at participating universities"
-      : answers.academics === "awaiting" || answers.academics === "low"
-        ? "To be assessed after an academic and pathway review"
-        : "University-specific awards may be available; a counselor can shortlist current options"
+  const strong = answers.academics === "high" || answers.academics === "mid"
+  const scholarshipEstimate = !strong
+    ? "To be assessed after an academic and pathway review"
+    : (answers.academics === "high" && top.scholarshipNote) ||
+      "University-specific awards may be available; a counselor can shortlist current options"
 
   return {
-    topCountry,
-    backupCountry: ranking[1],
+    topCountry: top.name,
+    backupCountry: backup?.name ?? "",
     scholarshipEstimate,
-    highlights: HIGHLIGHTS[topCountry],
+    highlights: top.highlights,
     foundation: answers.academics === "awaiting",
-    dependentNotice:
-      answers.priority === "spouse"
-        ? "UK taught master’s courses generally do not qualify for student dependants. Eligible research or doctoral courses and some government-sponsored cases are exceptions; confirm the current rules for your course."
-        : null,
+    dependentNotice: answers.priority === "spouse" ? top.dependentNote || null : null,
   }
 }

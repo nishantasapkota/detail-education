@@ -7,10 +7,12 @@ import {
   PageHeader,
   Panel,
 } from "@/components/admin/page-parts"
+import { PushToggle } from "@/components/admin/push-toggle"
 import { AccountForm } from "@/components/admin/staff/account-form"
 import { Button } from "@/components/ui/button"
-import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/auth/roles"
+import { can, ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/auth/roles"
 import { requireUserOrRedirect } from "@/lib/auth/session"
+import { pushKeys } from "@/services/push.service"
 
 export const metadata: Metadata = { title: "Profile & Account" }
 
@@ -54,7 +56,12 @@ export default async function AccountPage() {
           </form>
         </Panel>
 
-        <AccountForm name={me.name} />
+        <div className="space-y-6">
+          {can(me.role, "leads.manage") && (
+            <PushToggle publicKey={pushKeys()?.publicKey ?? null} />
+          )}
+          <AccountForm name={me.name} />
+        </div>
       </div>
     </>
   )

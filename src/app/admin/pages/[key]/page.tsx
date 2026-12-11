@@ -8,7 +8,8 @@ import { PAGES } from "@/lib/cms/singletons"
 import type { SingletonDef } from "@/lib/cms/types"
 import { readSingleton } from "@/services/singleton.service"
 
-const pageDef = (key: string): SingletonDef | null => (PAGES as Record<string, SingletonDef>)[key] ?? null
+const pageDef = (key: string): SingletonDef | null =>
+  Object.values(PAGES).find((def) => def.key === key) ?? null
 
 export async function generateMetadata({ params }: PageProps<"/admin/pages/[key]">): Promise<Metadata> {
   return { title: pageDef((await params).key)?.title ?? "Not found" }

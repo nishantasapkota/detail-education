@@ -4,6 +4,7 @@ import {
   BriefcaseBusiness,
   Building2,
   CalendarDays,
+  FileCheck2,
   Film,
   Globe,
   GraduationCap,
@@ -34,7 +35,7 @@ export type NavItem = {
   createHref?: string
   createLabel?: string
   /** Optional badge key populated by live counts (e.g. "newLeads"). */
-  badgeKey?: "newLeads"
+  badgeKey?: "newLeads" | "newApplications"
 }
 
 export type NavGroup = {
@@ -73,6 +74,14 @@ export const ADMIN_NAV: NavGroup[] = [
         badgeKey: "newLeads",
       },
       {
+        href: "/admin/online-applications",
+        label: "Online Application",
+        description: "Full student applications and uploaded Cloudinary documents",
+        icon: FileCheck2,
+        permission: "applications.manage",
+        badgeKey: "newApplications",
+      },
+      {
         href: "/admin/events",
         label: "Events",
         description: "Seminars, webinars, workshops and open days",
@@ -96,6 +105,15 @@ export const ADMIN_NAV: NavGroup[] = [
         permission: "content.manage",
         createHref: "/admin/destinations/new",
         createLabel: "New destination",
+      },
+      {
+        href: "/admin/quiz-countries",
+        label: "Quiz countries",
+        description: "Who the eligibility quiz recommends each country to",
+        icon: Globe,
+        permission: "content.manage",
+        createHref: "/admin/quiz-countries/new",
+        createLabel: "New quiz country",
       },
       {
         href: "/admin/courses",

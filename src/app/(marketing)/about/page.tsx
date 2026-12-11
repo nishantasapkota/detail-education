@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { Accreditations } from "@/components/about/accreditations"
 import { AboutHero } from "@/components/about/about-hero"
 import { AboutPrinciples } from "@/components/about/about-principles"
 import { AboutStory } from "@/components/about/about-story"
@@ -46,6 +47,7 @@ export default async function AboutPage() {
 
       <AboutTeam title={c.teamTitle} intro={c.teamIntro} team={team} />
 
+      <Accreditations items={business.accreditations ?? []} />
       <AboutVisit content={c} business={business} />
     </>
   )

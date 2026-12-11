@@ -3,6 +3,12 @@ import { z } from "zod"
 import { COURSE_FIELDS } from "@/data/seed-courses"
 import { imageUrl, optionalText, order, slug, toOptions } from "@/lib/cms/fields"
 import { defineResource } from "@/lib/cms/types"
+import {
+  COURSE_INTAKES,
+  COURSE_LEVELS,
+  IELTS_SCORES,
+  TUITION_BANDS,
+} from "@/lib/course-filters"
 
 /**
  * Study abroad academic courses (Data Science, Nursing, MBA, etc.) shown on
@@ -28,6 +34,15 @@ export const courses = defineResource({
     highlights: z.array(z.string().trim().min(1).max(100)).max(6).default([]),
     body: z.string().trim().max(50_000).default(""),
     coverImage: imageUrl().default(null),
+    levels: z.array(z.enum(COURSE_LEVELS.map((l) => l.value))).default([]),
+    intakes: z.array(z.enum(COURSE_INTAKES)).default([]),
+    tuitionBand: z.enum(["", ...TUITION_BANDS.map((b) => b.value)]).default(""),
+    tuitionNote: z.string().trim().max(80).default(""),
+    minIelts: z.enum(["", ...IELTS_SCORES]).default(""),
+    noTestAccepted: z.boolean().default(false),
+    academicRequirement: z.string().trim().max(200).default(""),
+    scholarship: z.boolean().default(false),
+    scholarshipNote: z.string().trim().max(200).default(""),
     order: order().default(0),
     featured: z.boolean().default(false),
     published: z.boolean().default(true),
@@ -104,6 +119,22 @@ export const courses = defineResource({
       ],
     },
     {
+      title: "Entry requirements, fees and scholarships",
+      description:
+        "Used by the filters on /courses and shown on the course page. Leave anything unknown empty.",
+      fields: [
+        { type: "checkboxes", name: "levels", label: "Study levels", options: COURSE_LEVELS, wide: true },
+        { type: "checkboxes", name: "intakes", label: "Intake months", options: toOptions(COURSE_INTAKES), wide: true },
+        { type: "select", name: "tuitionBand", label: "Tuition range", options: TUITION_BANDS },
+        { type: "text", name: "tuitionNote", label: "Tuition detail", placeholder: "e.g. £14,000–£18,000 a year" },
+        { type: "select", name: "minIelts", label: "Lowest IELTS overall accepted", options: toOptions(IELTS_SCORES) },
+        { type: "boolean", name: "noTestAccepted", label: "Possible without IELTS / PTE" },
+        { type: "text", name: "academicRequirement", label: "Academic requirement", wide: true, placeholder: "e.g. 2.8 GPA or 65% in Grade 12" },
+        { type: "boolean", name: "scholarship", label: "Scholarships available" },
+        { type: "text", name: "scholarshipNote", label: "Scholarship detail", wide: true },
+      ],
+    },
+    {
       title: "Display & media",
       fields: [
         { type: "image", name: "coverImage", label: "Cover image", wide: true },
@@ -152,6 +183,15 @@ export const courses = defineResource({
     duration: "2–4 years",
     destinations: [],
     highlights: [],
+    levels: [],
+    intakes: [],
+    tuitionBand: "",
+    tuitionNote: "",
+    minIelts: "",
+    noTestAccepted: false,
+    academicRequirement: "",
+    scholarship: false,
+    scholarshipNote: "",
     body: "",
     coverImage: null,
     order: 0,

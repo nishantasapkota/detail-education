@@ -3,8 +3,9 @@
 import { useActionState, useEffect, useRef } from "react"
 import { toast } from "sonner"
 
+import { trackLead } from "@/lib/track"
 import { submitConsultation, type ConsultationState } from "@/app/(marketing)/actions"
-import { LEAD_COUNTRIES, LEAD_STUDY_LEVELS } from "@/lib/validations/lead"
+import { LEAD_COUNTRIES, LEAD_INTAKES, LEAD_STUDY_LEVELS } from "@/lib/validations/lead"
 import { cn } from "@/lib/utils"
 
 const field =
@@ -20,6 +21,7 @@ export function ConsultationForm() {
   useEffect(() => {
     if (state.status === "success") {
       toast.success(state.message)
+      trackLead("consultation")
       formRef.current?.reset()
     } else if (state.status === "error" && !state.fieldErrors) {
       toast.error(state.message)
@@ -92,6 +94,15 @@ export function ConsultationForm() {
             ))}
           </select>
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="intake" className={label}>Preferred intake</label>
+        <select id="intake" name="intake" defaultValue={values?.intake ?? LEAD_INTAKES[0]} className={cn(field, "cursor-pointer")}>
+          {LEAD_INTAKES.map((i) => (
+            <option key={i}>{i}</option>
+          ))}
+        </select>
       </div>
 
       <div className="pt-2">

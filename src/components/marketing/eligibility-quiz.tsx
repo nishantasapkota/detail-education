@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react"
 
+import { withWhatsAppText } from "@/lib/whatsapp"
+import { trackLead } from "@/lib/track"
 import {
   Dialog,
   DialogContent,
@@ -86,6 +88,7 @@ export function EligibilityQuiz({ whatsappUrl }: Props) {
           return
         }
         setResult(payload.data)
+        trackLead("eligibility-quiz")
         setStep(ELIGIBILITY_QUESTIONS.length + 1)
       } catch {
         setError("We couldn’t connect to save your report. Please try again.")
@@ -114,7 +117,7 @@ export function EligibilityQuiz({ whatsappUrl }: Props) {
       ". Could you help me with my university options?"
     : ""
   const whatsAppLink =
-    whatsappUrl.replace(/\/$/, "") + "?text=" + encodeURIComponent(whatsAppMessage)
+    withWhatsAppText(whatsappUrl, whatsAppMessage)
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -446,18 +449,20 @@ export function EligibilityQuiz({ whatsappUrl }: Props) {
                       priorities.
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-brand-border bg-white p-5">
-                    <p className="text-[10px] font-semibold tracking-[0.16em] text-brand-muted uppercase">
-                      Backup option
-                    </p>
-                    <h2 className="mt-2 font-serif text-2xl text-brand-forest">
-                      {result.backupCountry}
-                    </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-brand-muted">
-                      A counselor can compare entry requirements and fees for both
-                      options.
-                    </p>
-                  </div>
+                  {result.backupCountry && (
+                    <div className="rounded-2xl border border-brand-border bg-white p-5">
+                      <p className="text-[10px] font-semibold tracking-[0.16em] text-brand-muted uppercase">
+                        Backup option
+                      </p>
+                      <h2 className="mt-2 font-serif text-2xl text-brand-forest">
+                        {result.backupCountry}
+                      </h2>
+                      <p className="mt-2 text-xs leading-relaxed text-brand-muted">
+                        A counselor can compare entry requirements and fees for both
+                        options.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-4 rounded-2xl border border-brand-border bg-white p-5">

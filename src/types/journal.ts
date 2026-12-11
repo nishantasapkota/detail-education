@@ -1,5 +1,6 @@
 /** Article fields used to render a journal card in the public directory. */
 export type JournalArticleCard = {
+  type?: "blog" | "guide"
   slug: string
   title: string
   category: string

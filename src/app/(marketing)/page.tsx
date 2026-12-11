@@ -55,7 +55,7 @@ export default async function HomePage() {
     getTestPrepCourses(),
     getTestimonials(),
     getFeaturedTeamMember(),
-    getArticles({ limit: 3, featuredFirst: true }),
+    getArticles({ type: "blog", limit: 3, featuredFirst: true }),
     getPartners(),
     getVisaSuccesses(),
     getDocumentationTimelines(),

@@ -121,6 +121,7 @@ export const BUSINESS_DEFAULTS = {
       mapUrl: "https://maps.app.goo.gl/zAPRTNK1iUF2vPm3A" as string | null,
     },
   ],
+  accreditations: [] as { name: string; reference: string }[],
   facebook: null as string | null,
   instagram: null as string | null,
   youtube: null as string | null,
@@ -447,5 +448,63 @@ export const SEED_TEAM = [
     published: true,
   },
 ]
+
+export const ELIGIBILITY_QUIZ_DEFAULTS = {
+  hookEnabled: true,
+  hookBadge: "2027 Study Abroad Check · Free",
+  hookHeadline: "Think you need *25 Lakhs* and IELTS 7.0 to study abroad?",
+  hookSubheadline:
+    "Answer one quick question first, then get your real country match and scholarship outlook in 60 seconds.",
+  hookQuestion:
+    "Guess first: Can Nepali students still get a European or UK offer in 2027 without IELTS?",
+  hookOptions: [
+    {
+      label: "No — IELTS 6.5 is mandatory everywhere",
+      hint: "Most students assume this",
+      revealTitle: "Not true anymore for 2027.",
+      revealBody:
+        "Selected EU campuses in Cyprus and partner pathways in the UK accept MOI, Duolingo, or internal English assessments depending on your grades. Check which options fit your profile.",
+    },
+    {
+      label: "Only if your GPA is above 3.5",
+      hint: "High academic threshold",
+      revealTitle: "Good guess — but GPA isn't the only door.",
+      revealBody:
+        "Students from 2.4 GPA upward still have legitimate direct or pathway routes with realistic tuition budgets. Answer 6 quick questions to see your exact match.",
+    },
+    {
+      label: "Yes — several universities accept MOI or Duolingo",
+      hint: "Flexible English entry",
+      revealTitle: "Spot on — and scholarships are still on the table.",
+      revealBody:
+        "You already know more than most applicants. Now match your exact grades, study gap, and budget to see your top country and backup option.",
+    },
+    {
+      label: "Not sure — just show me what I qualify for",
+      hint: "Skip the guessing",
+      revealTitle: "Let’s get you a straight answer in 60 seconds.",
+      revealBody:
+        "Tell us your study level, score range, English status, and budget—we’ll show your realistic country match and scholarship outlook right away.",
+    },
+  ],
+  hookCtaLabel: "Check my exact study match",
+  quizEyebrow: "60-second eligibility check",
+  quizTitle: "Find your study match.",
+  quizSubtitle:
+    "Six quick questions on your grades, English status, budget and priorities. No pressure, and it takes about a minute.",
+  captureTitle: "Your country & scholarship match is ready.",
+  captureSubtitle:
+    "Enter your WhatsApp number to unlock your personalized country match, backup option and fee outlook.",
+  trustPoints: [
+    "Free 60-second report",
+    "Real 2027 fee & scholarship ranges",
+    "Reviewed by Kathmandu counsellors",
+    "Zero obligation to apply",
+  ],
+  seoTitle: "Can you study abroad in 2027? Take the 60-second check",
+  seoDescription:
+    "Answer one quick question and check your 2027 study abroad eligibility, top country match and scholarship outlook with Detail Education Consultancy.",
+  shareImage: null as string | null,
+}
 
 export { SEED_ARTICLES } from "./seed-articles.ts"

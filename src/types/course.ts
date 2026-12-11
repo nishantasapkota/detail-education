@@ -25,4 +25,9 @@ export type CourseDirectoryPage = {
   pageSize: number
   fields: CourseFilterOption[]
   destinations: CourseFilterOption[]
+  levels: CourseFilterOption[]
+  intakes: CourseFilterOption[]
+  tuition: CourseFilterOption[]
+  english: CourseFilterOption[]
+  scholarships: number
 }

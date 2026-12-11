@@ -26,7 +26,7 @@ export default async function PagesPage() {
     <>
       <PageHeader
         title="Site pages"
-        description="Edit headlines, copy and SEO details for the Home, About and legal pages."
+        description="Edit headlines, copy, quiz hooks and SEO details for the Home, About, Eligibility Quiz and legal pages."
         badge={
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
             {pages.length}

@@ -1,7 +1,6 @@
 import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose"
 
 import {
-  LEAD_COUNTRIES,
   LEAD_SOURCES,
   LEAD_STATUSES,
   STORED_LEAD_STUDY_LEVELS,
@@ -25,9 +24,11 @@ const leadSchema = new Schema(
     fullName: { type: String, required: true, trim: true, maxlength: 80 },
     phone: { type: String, default: "", maxlength: 16 },
     email: { type: String, default: null },
-    country: { type: String, enum: LEAD_COUNTRIES, required: true },
+    country: { type: String, required: true, maxlength: 60 },
     studyLevel: { type: String, enum: STORED_LEAD_STUDY_LEVELS, required: true },
     source: { type: String, enum: LEAD_SOURCES, default: "website" },
+    intake: { type: String, default: "", maxlength: 40 },
+    campaign: { type: String, default: "", maxlength: 200 },
     status: { type: String, enum: LEAD_STATUSES, default: "new", index: true },
     assignedTo: { type: String, default: null, index: true },
     assignedName: { type: String, default: null },

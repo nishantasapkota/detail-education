@@ -1,6 +1,7 @@
 import "server-only"
 
 import { Types } from "mongoose"
+import { after } from "next/server"
 
 import { AppError } from "@/lib/api/errors"
 import type { SessionUser } from "@/lib/auth/session"
@@ -22,6 +23,8 @@ import {
 } from "@/lib/validations/lead"
 import { ELIGIBILITY_QUESTIONS, matchEligibility } from "@/lib/eligibility-quiz"
 import { Lead } from "@/models/Lead"
+import { getQuizCountries } from "@/services/content.service"
+import { notifyNewLead } from "@/services/push.service"
 import { User } from "@/models/User"
 
 export type LeadNote = {
@@ -40,6 +43,8 @@ export type LeadRow = {
   country: string
   studyLevel: string
   source: string
+  intake: string
+  campaign: string
   status: LeadStatus
   assignedTo: string | null
   assignedName: string | null
@@ -60,6 +65,8 @@ function toRow(d: RawLead): LeadRow {
     country: String(d.country),
     studyLevel: String(d.studyLevel),
     source: String(d.source ?? "website"),
+    intake: String(d.intake ?? ""),
+    campaign: String(d.campaign ?? ""),
     status: (LEAD_STATUSES as readonly string[]).includes(String(d.status))
       ? (d.status as LeadStatus)
       : "new",
@@ -77,21 +84,38 @@ function parseId(id: string) {
   return new Types.ObjectId(id)
 }
 
+/** Sends the staff notification once the visitor has their response. */
+function announce(lead: { _id: Types.ObjectId; fullName: string; country: string }) {
+  after(() =>
+    notifyNewLead({
+      id: lead._id.toString(),
+      fullName: lead.fullName,
+      country: lead.country,
+    })
+  )
+}
+
 /** Public consultation form. */
-export async function createLead(input: LeadInput): Promise<{ id: string }> {
+export async function createLead(
+  input: LeadInput,
+  campaign = ""
+): Promise<{ id: string }> {
   const data = leadSchema.parse(input)
   await connectDB()
   const lead = await Lead.create({
     ...data,
     phone: `+977${data.phone}`,
     source: "website",
+    campaign,
   })
+  announce(lead)
   return { id: lead._id.toString() }
 }
 
 /** Public contact form. The message is saved in the lead timeline for the team. */
 export async function createContactLead(
-  input: ContactMessageInput
+  input: ContactMessageInput,
+  campaign = ""
 ): Promise<{ id: string }> {
   const data = contactMessageSchema.parse(input)
   await connectDB()
@@ -102,6 +126,7 @@ export async function createContactLead(
     country: "Not sure yet",
     studyLevel: GENERAL_INQUIRY_STUDY_LEVEL,
     source: "contact",
+    campaign,
     notes: [
       {
         body: "Contact form message\nSubject: " + data.subject + "\n\n" + data.message,
@@ -111,13 +136,14 @@ export async function createContactLead(
       },
     ],
   })
+  announce(lead)
   return { id: lead._id.toString() }
 }
 
 /** Creates a CRM lead and saves the quiz profile in its timeline for counselors. */
-export async function createEligibilityLead(input: unknown) {
+export async function createEligibilityLead(input: unknown, campaign = "") {
   const data = eligibilityLeadSchema.parse(input)
-  const match = matchEligibility(data.answers)
+  const match = matchEligibility(data.answers, await getQuizCountries())
   const studyLevels: Record<EligibilityAnswers["studyLevel"], LeadInput["studyLevel"]> = {
     bachelor: "Undergraduate (Bachelor's)",
     masters: "Postgraduate (Master's)",
@@ -133,22 +159,33 @@ export async function createEligibilityLead(input: unknown) {
     ? data.intake
     : ELIGIBILITY_INTAKES[0]
 
+  const source = data.source ?? "website"
+  const hookLines =
+    data.hookQuestion && data.hookAnswer
+      ? ["Hook question: " + data.hookQuestion, "Hook answer: " + data.hookAnswer, ""]
+      : []
+
   await connectDB()
   const lead = await Lead.create({
     fullName: data.fullName,
     phone: "+977" + data.phone,
     country: match.topCountry,
     studyLevel: studyLevels[data.answers.studyLevel],
-    source: "website",
+    source,
+    intake,
+    campaign,
     notes: [
       {
         body: [
-          "Eligibility quiz submitted",
+          source === "website"
+            ? "Eligibility quiz submitted (popup)"
+            : `Eligibility quiz submitted (${source})`,
           "Top match: " + match.topCountry,
           "Backup: " + match.backupCountry,
           "Intake: " + intake,
           "Scholarship: " + match.scholarshipEstimate,
           "",
+          ...hookLines,
           answerSummary,
         ].join("\n"),
         authorId: "eligibility-quiz",
@@ -158,6 +195,7 @@ export async function createEligibilityLead(input: unknown) {
     ],
   })
 
+  announce(lead)
   return match
 }
 

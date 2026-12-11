@@ -8,6 +8,7 @@ export const NAV_LINKS = [
   { href: "/destinations", label: "Destinations" },
   { href: "/services", label: "Services" },
   { href: "/courses", label: "Courses" },
+  { href: "/online-application", label: "Online Application" },
   { href: "/journal", label: "Journal" },
   { href: "/success-stories", label: "Stories" },
   { href: "/about", label: "About" },

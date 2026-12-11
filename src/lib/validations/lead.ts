@@ -25,6 +25,14 @@ export const STORED_LEAD_STUDY_LEVELS = [
   GENERAL_INQUIRY_STUDY_LEVEL,
 ] as const
 
+export const ELIGIBILITY_INTAKES = [
+  "Jan/Feb 2027",
+  "May/June 2027",
+  "Sept/Oct 2027",
+] as const
+
+export const LEAD_INTAKES = ["Not sure yet", ...ELIGIBILITY_INTAKES] as const
+
 /** Consultation request from the marketing page. Phone is a Nepali number without +977. */
 export const leadSchema = z.object({
   fullName: z.string().trim().min(2, "Please enter your full name").max(80),
@@ -35,6 +43,7 @@ export const leadSchema = z.object({
     .pipe(z.string().regex(/^\d{7,10}$/, "Enter a valid mobile number")),
   country: z.enum(LEAD_COUNTRIES, { message: "Pick a country" }),
   studyLevel: z.enum(LEAD_STUDY_LEVELS, { message: "Pick a study level" }),
+  intake: z.enum(LEAD_INTAKES, { message: "Pick an intake" }).default("Not sure yet"),
 })
 export type LeadInput = z.input<typeof leadSchema>
 
@@ -55,12 +64,6 @@ export const contactMessageSchema = z.object({
 })
 export type ContactMessageInput = z.infer<typeof contactMessageSchema>
 
-export const ELIGIBILITY_INTAKES = [
-  "Jan/Feb 2027",
-  "May/June 2027",
-  "Sept/Oct 2027",
-] as const
-
 export const eligibilityAnswersSchema = z.object({
   studyLevel: z.enum(["bachelor", "masters", "pathway"]),
   academics: z.enum(["high", "mid", "low", "awaiting"]),
@@ -76,6 +79,9 @@ export const eligibilityLeadSchema = leadSchema
     intake: z.enum(ELIGIBILITY_INTAKES),
     answers: eligibilityAnswersSchema,
     company: z.string().max(120).optional(),
+    source: z.enum(["website", "quiz-page", "facebook"]).optional(),
+    hookQuestion: z.string().trim().max(200).optional(),
+    hookAnswer: z.string().trim().max(140).optional(),
   })
 
 export type EligibilityAnswers = z.infer<typeof eligibilityAnswersSchema>
@@ -94,6 +100,8 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number]
 
 export const LEAD_SOURCES = [
   "website",
+  "quiz-page",
+  "facebook",
   "contact",
   "whatsapp",
   "walk-in",

@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils"
 
 export type NavBadges = {
   newLeads?: number
+  newApplications?: number
 }
 
 const STORAGE_KEY = "detail-admin-collapsed-groups"

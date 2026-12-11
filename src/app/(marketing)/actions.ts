@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { runAction } from "@/lib/api/action"
 import type { FieldErrors } from "@/lib/api/errors"
+import { readCampaign } from "@/lib/attribution.server"
 import { assertRateLimit } from "@/lib/api/rate-limit"
 import { leadSchema } from "@/lib/validations/lead"
 import { createLead } from "@/services/lead.service"
@@ -30,6 +31,7 @@ export async function submitConsultation(
     phone: str(formData, "phone"),
     country: str(formData, "country"),
     studyLevel: str(formData, "studyLevel"),
+    intake: str(formData, "intake"),
   }
 
   const parsed = leadSchema.safeParse(raw)
@@ -43,7 +45,8 @@ export async function submitConsultation(
   }
 
   await assertRateLimit(`lead:${parsed.data.phone}`)
-  const result = await runAction(() => createLead(parsed.data))
+  const campaign = await readCampaign()
+  const result = await runAction(() => createLead(parsed.data, campaign))
   if (!result.success) {
     return { status: "error", message: result.error.message, values: raw }
   }
