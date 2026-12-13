@@ -121,7 +121,7 @@ export const BUSINESS_DEFAULTS = {
       mapUrl: "https://maps.app.goo.gl/zAPRTNK1iUF2vPm3A" as string | null,
     },
   ],
-  accreditations: [] as { name: string; reference: string }[],
+  accreditations: [] as { name: string; reference: string; image: string | null }[],
   facebook: null as string | null,
   instagram: null as string | null,
   youtube: null as string | null,

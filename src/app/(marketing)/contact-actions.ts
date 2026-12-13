@@ -34,6 +34,7 @@ export async function submitContactMessage(
     fullName: str(formData, "fullName"),
     email: str(formData, "email"),
     phone: str(formData, "phone"),
+    enquiryType: str(formData, "enquiryType"),
     subject: str(formData, "subject"),
     message: str(formData, "message"),
   }

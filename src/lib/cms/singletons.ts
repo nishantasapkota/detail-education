@@ -276,7 +276,7 @@ export const business = defineSingleton({
       .max(12)
       .default([]),
     accreditations: z
-      .array(z.object({ name: text(120), reference: text(80) }))
+      .array(z.object({ name: text(120), reference: text(80), image: imageUrl().default(null) }))
       .max(12)
       .default([]),
     facebook: url(),
@@ -358,6 +358,7 @@ export const business = defineSingleton({
           fields: [
             { name: "name", label: "Name, e.g. Ministry of Education approval", type: "text" },
             { name: "reference", label: "Registration or certificate number", type: "text" },
+            { name: "image", label: "Certificate image (optional)", type: "image", wide: true },
           ],
         },
       ],

@@ -47,7 +47,16 @@ export const leadSchema = z.object({
 })
 export type LeadInput = z.input<typeof leadSchema>
 
+/** Who is writing in, so staff can tell at a glance how to reply. */
+export const LEAD_ENQUIRY_TYPES = [
+  "New student",
+  "Current student",
+  "Partner or agent",
+  "Other",
+] as const
+
 export const contactMessageSchema = z.object({
+  enquiryType: z.enum(LEAD_ENQUIRY_TYPES, { message: "Pick one" }),
   fullName: z.string().trim().min(2, "Please enter your name").max(80),
   email: z.string().trim().email("Enter a valid email address").max(254),
   phone: z

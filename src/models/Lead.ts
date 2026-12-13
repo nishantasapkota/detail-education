@@ -29,6 +29,7 @@ const leadSchema = new Schema(
     source: { type: String, enum: LEAD_SOURCES, default: "website" },
     intake: { type: String, default: "", maxlength: 40 },
     campaign: { type: String, default: "", maxlength: 200 },
+    enquiryType: { type: String, default: "", maxlength: 40 },
     status: { type: String, enum: LEAD_STATUSES, default: "new", index: true },
     assignedTo: { type: String, default: null, index: true },
     assignedName: { type: String, default: null },

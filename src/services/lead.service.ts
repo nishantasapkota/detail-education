@@ -45,6 +45,7 @@ export type LeadRow = {
   source: string
   intake: string
   campaign: string
+  enquiryType: string
   status: LeadStatus
   assignedTo: string | null
   assignedName: string | null
@@ -67,6 +68,7 @@ function toRow(d: RawLead): LeadRow {
     source: String(d.source ?? "website"),
     intake: String(d.intake ?? ""),
     campaign: String(d.campaign ?? ""),
+    enquiryType: String(d.enquiryType ?? ""),
     status: (LEAD_STATUSES as readonly string[]).includes(String(d.status))
       ? (d.status as LeadStatus)
       : "new",
@@ -85,12 +87,18 @@ function parseId(id: string) {
 }
 
 /** Sends the staff notification once the visitor has their response. */
-function announce(lead: { _id: Types.ObjectId; fullName: string; country: string }) {
+function announce(lead: {
+  _id: Types.ObjectId
+  fullName: string
+  country: string
+  enquiryType?: string
+}) {
   after(() =>
     notifyNewLead({
       id: lead._id.toString(),
       fullName: lead.fullName,
       country: lead.country,
+      enquiryType: lead.enquiryType,
     })
   )
 }
@@ -127,9 +135,14 @@ export async function createContactLead(
     studyLevel: GENERAL_INQUIRY_STUDY_LEVEL,
     source: "contact",
     campaign,
+    enquiryType: data.enquiryType,
     notes: [
       {
-        body: "Contact form message\nSubject: " + data.subject + "\n\n" + data.message,
+        body:
+          "Contact form message\nEnquiry type: " +
+          data.enquiryType +
+          "\nSubject: " +
+          data.subject + "\n\n" + data.message,
         authorId: "contact-form",
         authorName: "Website contact form",
         kind: "event",

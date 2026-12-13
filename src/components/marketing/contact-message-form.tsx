@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react"
 import { toast } from "sonner"
 
 import { trackLead } from "@/lib/track"
+import { LEAD_ENQUIRY_TYPES } from "@/lib/validations/lead"
 import {
   submitContactMessage,
   type ContactMessageState,
@@ -109,6 +110,32 @@ export function ContactMessageForm() {
         {error("phone") && (
           <p id="contact-phone-error" className="mt-1 text-xs text-red-700">
             {error("phone")}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="contact-enquiryType" className={label}>
+          I am a
+        </label>
+        <select
+          id="contact-enquiryType"
+          name="enquiryType"
+          required
+          defaultValue={values?.enquiryType ?? LEAD_ENQUIRY_TYPES[0]}
+          aria-invalid={!!error("enquiryType") || undefined}
+          aria-describedby={error("enquiryType") ? "contact-enquiryType-error" : undefined}
+          className={field}
+        >
+          {LEAD_ENQUIRY_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
+        {error("enquiryType") && (
+          <p id="contact-enquiryType-error" className="mt-1 text-xs text-red-700">
+            {error("enquiryType")}
           </p>
         )}
       </div>

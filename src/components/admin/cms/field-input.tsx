@@ -398,6 +398,7 @@ function RepeaterInput({
 
   const previewOf = (row: Row) => {
     for (const f of fields) {
+      if (f.type === "image") continue
       const text = (row[f.name] ?? "").trim()
       if (text) return text.length > 48 ? `${text.slice(0, 48)}…` : text
     }
@@ -477,7 +478,13 @@ function RepeaterInput({
                     >
                       {sf.label}
                     </label>
-                    {sf.type === "textarea" ? (
+                    {sf.type === "image" ? (
+                      <ImageField
+                        id={`${id}-${i}-${sf.name}`}
+                        value={row[sf.name] || null}
+                        onChange={(url) => set(i, sf.name, url ?? "")}
+                      />
+                    ) : sf.type === "textarea" ? (
                       <Textarea
                         id={`${id}-${i}-${sf.name}`}
                         className="bg-card"

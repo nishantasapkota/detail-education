@@ -63,7 +63,12 @@ export async function sendPush(userIds: string[], payload: Payload) {
 }
 
 /** Tells everyone who may work leads. Never throws: the lead is already saved. */
-export async function notifyNewLead(lead: { id: string; fullName: string; country: string }) {
+export async function notifyNewLead(lead: {
+  id: string
+  fullName: string
+  country: string
+  enquiryType?: string
+}) {
   try {
     if (!pushKeys()) return
     await connectDB()
@@ -73,8 +78,8 @@ export async function notifyNewLead(lead: { id: string; fullName: string; countr
     await sendPush(
       staff.filter((s) => can(s.role, "leads.manage")).map((s) => String(s._id)),
       {
-        title: "New lead",
-        body: `${lead.fullName} · ${lead.country}`,
+        title: lead.enquiryType ? `New enquiry: ${lead.enquiryType}` : "New lead",
+        body: `${lead.fullName} · ${lead.enquiryType ? "contact form" : lead.country}`,
         url: `/admin/leads/${lead.id}`,
       }
     )

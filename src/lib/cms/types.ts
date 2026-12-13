@@ -48,7 +48,7 @@ export type Field =
 export type RepeaterSubField = {
   name: string
   label: string
-  type: "text" | "textarea"
+  type: "text" | "textarea" | "image"
   wide?: boolean
 }
 

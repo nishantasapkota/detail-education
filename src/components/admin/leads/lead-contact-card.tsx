@@ -67,6 +67,12 @@ export function LeadContactCard({ lead }: { lead: LeadDetail }) {
                 <dd className="mt-0.5 font-medium">{lead.intake}</dd>
               </div>
             )}
+            {lead.enquiryType && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Enquiry type</dt>
+                <dd className="mt-0.5 font-medium">{lead.enquiryType}</dd>
+              </div>
+            )}
             {lead.campaign && (
               <div>
                 <dt className="text-xs text-muted-foreground">Campaign</dt>
