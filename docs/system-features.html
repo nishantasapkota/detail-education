@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DETAIL Education Consultancy — System Features Documentation</title>
+  <style>
+    :root {
+      --forest: #0d271f;
+      --forest-dark: #081d17;
+      --forest-mid: #0b4b36;
+      --gold: #e39d48;
+      --gold-hover: #cf8b37;
+      --gold-soft: rgba(227, 157, 72, 0.14);
+      --mint: #ebf6f0;
+      --bg: #fdfbf7;
+      --surface: #ffffff;
+      --surface-alt: #f5f7f5;
+      --ink: #1a2421;
+      --muted: #586a63;
+      --border: #e2ebe5;
+      --code-bg: #eef4f0;
+      --shadow: 0 1px 2px rgba(13, 39, 31, 0.05), 0 8px 24px rgba(13, 39, 31, 0.04);
+      --radius: 14px;
+      --font-serif: Georgia, "Newsreader", "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c1411;
+      --surface: #131e1a;
+      --surface-alt: #182621;
+      --ink: #edf3ef;
+      --muted: #9eb0a8;
+      --border: #24362f;
+      --mint: rgba(11, 75, 54, 0.35);
+      --gold-soft: rgba(227, 157, 72, 0.16);
+      --code-bg: #1c2c26;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.65 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--forest);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font: 700 16px/1 var(--font-serif);
+      border: 1px solid rgba(227, 157, 72, 0.35);
+    }
+
+    .brand span {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 460px;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: 13.5px/1.4 var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 13px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font: 500 13px/1.2 var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold);
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--forest-dark) 0%, var(--forest) 60%, var(--forest-mid) 100%);
+      color: #f4f7f5;
+      border-bottom: 1px solid rgba(227, 157, 72, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 52px 24px 44px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font: 600 clamp(28px, 4vw, 44px)/1.15 var(--font-serif);
+      margin: 0 0 14px;
+      max-width: 820px;
+    }
+
+    .hero h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      max-width: 720px;
+      color: rgba(244, 247, 245, 0.82);
+      font-size: 16px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .metric b {
+      display: block;
+      font: 700 24px/1.15 var(--font-serif);
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .metric span {
+      font-size: 12.5px;
+      color: rgba(244, 247, 245, 0.78);
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc a:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .toc a.active {
+      background: var(--mint);
+      color: var(--forest-mid);
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .toc a.active {
+      color: var(--gold);
+    }
+
+    .sidebar-meta {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Sections */
+    main {
+      min-width: 0;
+    }
+
+    section.doc-section {
+      margin-bottom: 52px;
+    }
+
+    .section-header {
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-hover);
+      margin-bottom: 4px;
+    }
+
+    [data-theme="dark"] .section-kicker {
+      color: var(--gold);
+    }
+
+    .section-header h2 {
+      font: 600 26px/1.2 var(--font-serif);
+      margin: 0 0 6px;
+    }
+
+    .section-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13.8px;
+    }
+
+    .card li {
+      margin-bottom: 5px;
+    }
+
+    .card li strong {
+      color: var(--ink);
+    }
+
+    /* Pills & Code */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: var(--mint);
+      color: var(--forest-mid);
+    }
+
+    [data-theme="dark"] .pill {
+      color: #8be0bc;
+    }
+
+    .pill.gold {
+      background: var(--gold-soft);
+      color: #9a5d14;
+    }
+
+    [data-theme="dark"] .pill.gold {
+      color: var(--gold);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--code-bg);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .route-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    /* Pipeline visualization */
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stage {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font: 600 12.5px/1.2 var(--font-mono);
+      color: var(--ink);
+    }
+
+    .arrow {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .check {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--mint);
+      color: var(--forest-mid);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    [data-theme="dark"] .check {
+      color: #8be0bc;
+    }
+
+    .dash {
+      color: var(--muted);
+      opacity: 0.45;
+      font-weight: 600;
+    }
+
+    .callout {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+
+    .callout strong {
+      color: var(--ink);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .toc {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .sidebar-meta {
+        display: none;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar { display: none; }
+      .layout { display: block; padding: 0; }
+      .hero { background: #0d271f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card, .table-wrap { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview">
+        <div class="brand-mark">D</div>
+        <div>DETAIL <span>/ System Features</span></div>
+      </a>
+      <div class="topbar-controls">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Filter features, routes, APIs…" aria-label="Filter features" />
+        </div>
+        <button id="themeToggle" class="btn-ghost" type="button" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="overview">
+    <div class="hero-inner">
+      <div class="eyebrow">System Architecture &amp; Feature Documentation</div>
+      <h1>DETAIL Education Consultancy — <em>Platform Capabilities</em></h1>
+      <p class="hero-lead">
+        A full-stack Next.js 16 platform for study-abroad consultancy operations in Kathmandu, Nepal. Combines a public editorial website, interactive eligibility &amp; online application engines, a schema-driven CMS, a role-based CRM, and an installable staff PWA with Web Push alerts.
+      </p>
+      <div class="metrics">
+        <div class="metric"><b>14</b><span>Dynamic CMS Collections</span></div>
+        <div class="metric"><b>7</b><span>Editable Site Singletons</span></div>
+        <div class="metric"><b>3 / 11</b><span>Staff Roles &amp; Permissions</span></div>
+        <div class="metric"><b>4 Steps</b><span>Online Application Wizard</span></div>
+        <div class="metric"><b>9 Slots</b><span>Private Document Uploads</span></div>
+        <div class="metric"><b>6 + 6</b><span>Lead &amp; Application Stages</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of contents">
+      <div class="sidebar-title">Contents</div>
+      <ul class="toc" id="toc">
+        <li><a href="#tech-stack" class="active">1. Tech Stack</a></li>
+        <li><a href="#public-site">2. Public Website</a></li>
+        <li><a href="#lead-engines">3. Quiz &amp; Applications</a></li>
+        <li><a href="#admin-crm">4. Admin &amp; Staff CRM</a></li>
+        <li><a href="#cms-media">5. Custom CMS &amp; Media</a></li>
+        <li><a href="#security-rbac">6. Security &amp; RBAC</a></li>
+        <li><a href="#api-scripts">7. APIs &amp; CLI Scripts</a></li>
+        <li><a href="#code-left">8. Code Tasks Not Done</a></li>
+        <li><a href="#deployment">9. Deployment Checklist</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <strong>Project:</strong> <code>detail</code> (v0.1.0)<br />
+        <strong>Framework:</strong> Next.js 16.4.6<br />
+        <strong>Runtime:</strong> React 19.3 + MongoDB
+      </div>
+    </aside>
+
+    <main id="content">
+      <div id="emptyState" class="empty-state">
+        No documented features match your filter. Clear the search box to view all sections.
+      </div>
+
+      <!-- 1. TECH STACK -->
+      <section class="doc-section" id="tech-stack">
+        <div class="section-header">
+          <div class="section-kicker">01 · Foundation</div>
+          <h2>Architecture &amp; Technology Stack</h2>
+          <p>Modern App Router architecture with server-side caching, strict Zod v4 validation, and dual media storage.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Core Framework</h3>
+              <span class="pill">Frontend &amp; SSR</span>
+            </div>
+            <ul>
+              <li><strong>Next.js 16.4.6</strong> (App Router, Server Actions, cache-tag revalidation, <code>proxy.ts</code> route guard)</li>
+              <li><strong>React 19.3</strong> &amp; <strong>TypeScript 5</strong></li>
+              <li><strong>Tailwind CSS 4</strong>, <strong>shadcn</strong>, and <strong>Base UI</strong> primitives</li>
+            </ul>
+          </article>
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Data &amp; Authentication</h3>
+              <span class="pill">Backend</span>
+            </div>
+            <ul>
+              <li><strong>MongoDB</strong> via <strong>Mongoose 9.12</strong> (documents + GridFS image bucket)</li>
+              <li><strong>NextAuth v5</strong> (<code>5.0.0-beta.32</code>) with credential sessions &amp; <code>bcryptjs</code></li>
+              <li><strong>Zod v4</strong> + <strong>React Hook Form</strong> for shared client/server validation</li>
+            </ul>
+          </article>
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Media, Motion &amp; Alerts</h3>
+              <span class="pill gold">Experience</span>
+            </div>
+            <ul>
+              <li><strong>Cloudinary</strong> (signed image, video &amp; private document uploads)</li>
+              <li><strong>GSAP</strong>, <strong>Motion</strong> &amp; <strong>Lenis</strong> smooth scrolling</li>
+              <li><strong>Web Push (VAPID)</strong>, <strong>Jodit</strong> rich-text editor &amp; <strong>Sonner</strong> toasts</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. PUBLIC WEBSITE -->
+      <section class="doc-section" id="public-site">
+        <div class="section-header">
+          <div class="section-kicker">02 · Public Marketing &amp; Student Discovery</div>
+          <h2>Public Website Features</h2>
+          <p>Content-driven pages backed by MongoDB and Next.js cache tags, with SEO metadata, sitemap, and robots generation.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Editorial Home Page</h3>
+              <span class="pill">Public</span>
+            </div>
+            <p>Full-featured landing experience driven by the <code>home</code> singleton and live CMS collections.</p>
+            <ul>
+              <li>Hero with highlighted typography, animated flight-route world map, and stats bar</li>
+              <li>Featured destinations, visa documentation timelines, and 5-step student process</li>
+              <li>Personal attention philosophy, test prep showcase, partner university marquee, visa gallery, journal highlights, video stories, and consultation intake panel</li>
+            </ul>
+            <div class="route-list"><code>/</code></div>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Destinations &amp; Course Finder</h3>
+              <span class="pill">Discovery</span>
+            </div>
+            <p>Structured study-abroad catalog allowing students to browse countries, intakes, and degree programs.</p>
+            <ul>
+              <li>Dedicated country pages with highlights, intakes, and visa roadmaps</li>
+              <li>Searchable <strong>Course Finder</strong> with text search, filters for field, destination, study level, intake, tuition range, IELTS score and scholarships (shown once course details are filled in), and pagination</li>
+              <li>Individual course detail pages with SEO metadata</li>
+            </ul>
+            <div class="route-list">
+              <code>/destinations</code>
+              <code>/destinations/[slug]</code>
+              <code>/courses</code>
+              <code>/courses/[slug]</code>
+            </div>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Services, Counselling &amp; Test Prep</h3>
+              <span class="pill">Guidance</span>
+            </div>
+            <p>Dedicated landing pages for consultancy services, coaching cohorts, and direct booking.</p>
+            <ul>
+              <li>Services directory and detail pages with custom iconography</li>
+              <li>Test preparation catalog (IELTS, PTE, TOEFL, Digital SAT) with cohort highlights &amp; fees</li>
+              <li>Dedicated student counselling and online consultation request pages</li>
+            </ul>
+            <div class="route-list">
+              <code>/services</code>
+              <code>/services/[slug]</code>
+              <code>/test-preparation</code>
+              <code>/student-counseling</code>
+              <code>/online-consultation</code>
+            </div>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Journal, Events &amp; Success Stories</h3>
+              <span class="pill">Credibility</span>
+            </div>
+            <p>Content marketing and social proof hubs managed directly by counsellors and writers.</p>
+            <ul>
+              <li><strong>The Detail Journal</strong> articles and guides with Markdown/rich-text rendering</li>
+              <li>Seminars, webinars, and open-day event listings with detail pages</li>
+              <li>Success stories hub featuring a <strong>Visa Fancybox Gallery</strong>, Cloudinary <strong>Video Stories</strong>, and written testimonials</li>
+            </ul>
+            <div class="route-list">
+              <code>/journal</code>
+              <code>/blogs</code>
+              <code>/guides</code>
+              <code>/event</code>
+              <code>/events/[slug]</code>
+              <code>/success-stories</code>
+            </div>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>About, Team, Branches &amp; Legal</h3>
+              <span class="pill">Trust</span>
+            </div>
+            <p>Institutional transparency, leadership messaging, and multi-branch office discovery.</p>
+            <ul>
+              <li>About page with animated details checklist ledger, consultancy story, CEO message, principles, accreditations, and counsellor profiles</li>
+              <li>Founder profile page and multi-branch Contact page with embedded maps and enquiry form</li>
+              <li>CMS-editable Privacy Policy and Terms &amp; Conditions</li>
+            </ul>
+            <div class="route-list">
+              <code>/about</code>
+              <code>/founder</code>
+              <code>/contact</code>
+              <code>/privacy</code>
+              <code>/terms</code>
+            </div>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Floating Chat &amp; WhatsApp Assistant</h3>
+              <span class="pill gold">Conversion</span>
+            </div>
+            <p>Persistent help widget across public pages configurable via the <code>chat-help</code> singleton.</p>
+            <ul>
+              <li>Displays a custom greeting and up to 10 ready-made FAQ questions with optional internal/external links</li>
+              <li>Automatically falls back to opening WhatsApp directly with a pre-filled greeting if FAQs are cleared</li>
+              <li>Uses the central WhatsApp number configured in Business Details</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. LEAD GENERATION & APPLICATION ENGINES -->
+      <section class="doc-section" id="lead-engines">
+        <div class="section-header">
+          <div class="section-kicker">03 · Interactive Intake &amp; Conversion</div>
+          <h2>Eligibility Quiz, Online Applications &amp; Attribution</h2>
+          <p>Purpose-built funnels that qualify students, collect structured documents, and attribute every lead to its marketing campaign.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Eligibility &amp; Country-Match Quiz</h3>
+              <span class="pill gold">Lead Engine</span>
+            </div>
+            <p>Available both as a homepage popup and as a shareable campaign landing page at <code>/eligibility-check</code>.</p>
+            <ul>
+              <li><strong>Optional Clickbait Hook:</strong> Configurable teaser question with 2–4 instant-reveal answer cards and custom Facebook/OG share image for social ad campaigns</li>
+              <li><strong>6-Question Assessment:</strong> Study level, academic GPA/percentage, study gap, English proficiency, annual tuition budget, and post-landing priority</li>
+              <li><strong>Dynamic Scoring Engine:</strong> Scores admin-managed <code>quiz-countries</code> rules to return a Top Country, Backup Country, Scholarship Estimate, Highlights, Foundation flag, and Dependent/Spouse notice</li>
+              <li><strong>Lead Capture:</strong> Captures name, WhatsApp number, and target intake with honeypot spam protection</li>
+            </ul>
+            <div class="route-list"><code>/eligibility-check</code> <code>POST /api/leads/eligibility</code></div>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>4-Step Online Application Portal</h3>
+              <span class="pill gold">Admissions</span>
+            </div>
+            <p>Structured multi-step student application wizard with direct-to-Cloudinary private document uploads.</p>
+            <ul>
+              <li><strong>Step 1 — Personal:</strong> Full name, contact number, email, address</li>
+              <li><strong>Step 2 — Academic:</strong> Last qualification, scores, English test &amp; score, passed year, year/intake</li>
+              <li><strong>Step 3 — Targets:</strong> Interested country, university, intake, and course</li>
+              <li><strong>Step 4 — Documents (9 Slots):</strong> Master's, Bachelor's, Diploma, Grade 12, CV, Passport, IELTS, Oxford (ELLT), and Others</li>
+              <li>Supports <code>.pdf</code>, <code>.doc</code>, <code>.docx</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.webp</code> up to <strong>25 MB</strong> per file</li>
+            </ul>
+            <div class="route-list">
+              <code>/online-application</code>
+              <code>POST /api/applications/upload-sign</code>
+              <code>POST /api/applications</code>
+            </div>
+          </article>
+        </div>
+
+        <div class="callout searchable">
+          <strong>Marketing Attribution &amp; Ad Pixels:</strong> A first-party cookie (<code>detail_campaign</code>) automatically records <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>fbclid</code>, <code>ttclid</code>, and <code>gclid</code> on landing and attaches the campaign string to every Lead and Online Application. Successful form submissions fire unified conversion events to <strong>Google Analytics 4</strong> (<code>generate_lead</code>), <strong>Meta Pixel</strong> (<code>Lead</code>), and <strong>TikTok Pixel</strong> (<code>SubmitForm</code>).
+        </div>
+      </section>
+
+      <!-- 4. ADMIN & STAFF CRM -->
+      <section class="doc-section" id="admin-crm">
+        <div class="section-header">
+          <div class="section-kicker">04 · Operations Workspace</div>
+          <h2>Admin Dashboard, CRM &amp; Staff PWA</h2>
+          <p>Protected staff console at <code>/admin</code> with live pipeline counters, keyboard-first navigation, and push notifications.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Lead Pipeline CRM</h3>
+              <span class="pill">/admin/leads</span>
+            </div>
+            <p>End-to-end management of enquiries from website forms, eligibility quiz, contact form, WhatsApp, walk-ins, phone calls, events, and referrals.</p>
+            <div class="pipeline" aria-label="Lead pipeline stages">
+              <span class="stage">new</span><span class="arrow">→</span>
+              <span class="stage">contacted</span><span class="arrow">→</span>
+              <span class="stage">counselling</span><span class="arrow">→</span>
+              <span class="stage">applied</span><span class="arrow">→</span>
+              <span class="stage">enrolled</span><span class="arrow">/</span>
+              <span class="stage">lost</span>
+            </div>
+            <ul>
+              <li>Assign leads to counsellors, filter by status/source, and manually add walk-in or phone leads</li>
+              <li>Timestamped activity timeline combining staff notes and automatic system events (status &amp; assignment changes)</li>
+              <li>Live unread/new lead badge counters in the sidebar</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Online Applications Workspace</h3>
+              <span class="pill">/admin/online-applications</span>
+            </div>
+            <p>Dedicated admissions review workspace for full student submissions and uploaded credentials.</p>
+            <div class="pipeline" aria-label="Application pipeline stages">
+              <span class="stage">new</span><span class="arrow">→</span>
+              <span class="stage">reviewing</span><span class="arrow">→</span>
+              <span class="stage">shortlisted</span><span class="arrow">→</span>
+              <span class="stage">submitted</span><span class="arrow">→</span>
+              <span class="stage">enrolled</span><span class="arrow">/</span>
+              <span class="stage">rejected</span>
+            </div>
+            <ul>
+              <li>Staff assignment, internal review notes, and audit events</li>
+              <li>Secure staff-only document viewer/downloader proxying authenticated Cloudinary files</li>
+              <li>Live new-application badge count in admin navigation</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Installable Admin PWA &amp; Web Push</h3>
+              <span class="pill gold">Real-Time</span>
+            </div>
+            <p>Installable standalone web app (<code>public/admin.webmanifest</code> + <code>public/sw.js</code>) for desktop and mobile staff devices.</p>
+            <ul>
+              <li>Opt-in browser push toggle under Profile &amp; account (with a Send test button) backed by VAPID <code>web-push</code></li>
+              <li>Automatically notifies all active staff with <code>leads.manage</code> permission whenever a new lead arrives</li>
+              <li>Tapping a notification opens the exact lead workspace at <code>/admin/leads/[id]</code>; expired subscriptions (404/410) are pruned automatically</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Command Palette, Staff &amp; Audit Trail</h3>
+              <span class="pill">Productivity</span>
+            </div>
+            <p>Fast navigation and governance controls across the entire admin panel.</p>
+            <ul>
+              <li><strong>Command Palette (<code>⌘K</code> / <code>Ctrl+K</code>):</strong> Role-filtered instant search to jump to any module, edit site pages, or trigger quick-create flows</li>
+              <li><strong>Staff &amp; Access (<code>/admin/staff</code>):</strong> Create staff accounts, assign roles, activate/deactivate users, and reset passwords</li>
+              <li><strong>Activity Log (<code>/admin/activity</code>):</strong> Immutable audit trail of edits across the admin panel</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. CUSTOM CMS & MEDIA -->
+      <section class="doc-section" id="cms-media">
+        <div class="section-header">
+          <div class="section-kicker">05 · Content Management</div>
+          <h2>Schema-Driven CMS &amp; Dual Media Pipeline</h2>
+          <p>A unified registry-powered CMS supporting 14 list collections, 7 singleton pages/configs, rich text, and cloud/GridFS assets.</p>
+        </div>
+
+        <div class="table-wrap searchable" style="margin-bottom: 18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Admin Group</th>
+                <th>CMS Resource / Singleton</th>
+                <th>Route</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Study Catalog</strong></td>
+                <td>Destinations, Quiz Countries, Courses, Test Prep, Services, Visa Roadmaps</td>
+                <td><code>/admin/destinations</code>, <code>quiz-countries</code>, <code>courses</code>, <code>test-prep</code>, <code>services</code>, <code>documentation</code></td>
+                <td>Countries, quiz matching rules, degree catalog, coaching cohorts, services, and visa checklists</td>
+              </tr>
+              <tr>
+                <td><strong>Stories &amp; Media</strong></td>
+                <td>Journal Articles, Testimonials, Visa Success, Video Stories, Events</td>
+                <td><code>/admin/articles</code>, <code>testimonials</code>, <code>visas</code>, <code>video-stories</code>, <code>events</code></td>
+                <td>Editorial blog/guides, student quotes, visa grant photos, Cloudinary videos, and workshops/seminars</td>
+              </tr>
+              <tr>
+                <td><strong>Website</strong></td>
+                <td>Process Steps, Team Profiles, Partners</td>
+                <td><code>/admin/process-steps</code>, <code>team</code>, <code>partners</code></td>
+                <td>5-step student journey, counsellor bios &amp; leadership quotes, and partner university logos</td>
+              </tr>
+              <tr>
+                <td><strong>Site Pages (Singletons)</strong></td>
+                <td>Home, About, Eligibility Quiz, Chat Questions, Privacy, Terms</td>
+                <td><code>/admin/pages/[key]</code></td>
+                <td>Section-by-section page copy, repeaters, SEO titles/descriptions, quiz hook, FAQ drawer, and legal rich text</td>
+              </tr>
+              <tr>
+                <td><strong>Settings (Singleton)</strong></td>
+                <td>Business Details</td>
+                <td><code>/admin/business</code></td>
+                <td>Global business name, WhatsApp number, office phone/email, up to 12 branches, accreditations, and social links</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>CMS Engine Capabilities</h3>
+              <span class="pill">Registry</span>
+            </div>
+            <ul>
+              <li>Declarative resource definitions in <code>src/lib/cms/registry.ts</code> and <code>singletons.ts</code></li>
+              <li>Supports text, textarea, Jodit WYSIWYG rich text (with <code>sanitize-html</code>), booleans, lists, repeaters, image pickers, and video uploaders</li>
+              <li>Instant public-site updates via Next.js cache-tag invalidation on every save</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Media Library &amp; Storage</h3>
+              <span class="pill gold">/admin/media</span>
+            </div>
+            <ul>
+              <li><strong>Cloudinary Uploads:</strong> Signed client uploads organized per user under <code>detail/&lt;userId&gt;</code> — images up to <strong>5 MB</strong> (JPEG, PNG, WebP, AVIF, GIF) and videos up to <strong>100 MB</strong> (MP4, WebM, MOV)</li>
+              <li><strong>MongoDB GridFS:</strong> Secondary image bucket (<code>images</code>) served via <code>/api/images/[id]</code> with magic-byte MIME verification</li>
+              <li>Reusable Media Picker modal embedded directly into CMS image/video fields</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. SECURITY & RBAC -->
+      <section class="doc-section" id="security-rbac">
+        <div class="section-header">
+          <div class="section-kicker">06 · Access Control &amp; Hardening</div>
+          <h2>Role-Based Access Control (RBAC) &amp; Security</h2>
+          <p>Single source of truth in <code>src/lib/auth/roles.ts</code> enforced across pages, server actions, and API routes via <code>can(role, permission)</code>.</p>
+        </div>
+
+        <div class="table-wrap searchable" style="margin-bottom: 18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Permission</th>
+                <th>Scope</th>
+                <th style="text-align:center;">Admin</th>
+                <th style="text-align:center;">Counsellor</th>
+                <th style="text-align:center;">Content Writer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>dashboard.view</code></td>
+                <td>Admin overview dashboard &amp; personal account</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+              </tr>
+              <tr>
+                <td><code>leads.manage</code></td>
+                <td>Lead pipeline CRM, notes, assignment &amp; push alerts</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+              <tr>
+                <td><code>applications.manage</code></td>
+                <td>Online applications &amp; private student documents</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+              <tr>
+                <td><code>appointments.manage</code></td>
+                <td>Counselling appointment workflows</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+              <tr>
+                <td><code>events.manage</code></td>
+                <td>Seminars, webinars, workshops &amp; open days</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+              <tr>
+                <td><code>testimonials.manage</code></td>
+                <td>Student testimonials and written stories</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+              </tr>
+              <tr>
+                <td><code>content.manage</code></td>
+                <td>Journal, site pages, destinations, courses, services, visas &amp; team</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+              </tr>
+              <tr>
+                <td><code>media.manage</code></td>
+                <td>Media library uploads and asset selection</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+              </tr>
+              <tr>
+                <td><code>settings.manage</code></td>
+                <td>Business details, branches, WhatsApp &amp; accreditations</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+              <tr>
+                <td><code>users.manage</code></td>
+                <td>Staff accounts, roles &amp; password resets</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+              <tr>
+                <td><code>activity.view</code></td>
+                <td>System-wide admin activity audit trail</td>
+                <td style="text-align:center;"><span class="check">✓</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+                <td style="text-align:center;"><span class="dash">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-3">
+          <article class="card searchable">
+            <h3>Two-Layer Authorization</h3>
+            <p><code>src/proxy.ts</code> performs fast optimistic session gating on <code>/admin</code>, while every service and server action enforces authoritative DB-backed permission checks.</p>
+          </article>
+          <article class="card searchable">
+            <h3>Abuse &amp; Injection Protection</h3>
+            <p>API rate limiting, honeypot spam fields on public intake forms, strict Zod v4 schemas, HTML sanitization for rich text, and safe post-login redirect validation.</p>
+          </article>
+          <article class="card searchable">
+            <h3>Private Document Security</h3>
+            <p>Student certificates and passports use authenticated Cloudinary delivery and are only accessible through authorized admin API endpoints.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. APIs & CLI SCRIPTS -->
+      <section class="doc-section" id="api-scripts">
+        <div class="section-header">
+          <div class="section-kicker">07 · Developer Reference</div>
+          <h2>API Endpoints &amp; Operational Scripts</h2>
+          <p>REST route handlers under <code>src/app/api</code> and maintenance scripts defined in <code>package.json</code>.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>HTTP API Endpoints</h3>
+              <span class="pill">Route Handlers</span>
+            </div>
+            <ul>
+              <li><code>/api/auth/[...nextauth]</code> — NextAuth v5 authentication handler</li>
+              <li><code>/api/leads/eligibility</code> — Eligibility quiz scoring &amp; lead capture</li>
+              <li><code>/api/applications</code> &amp; <code>/api/applications/upload-sign</code> — Online application submission &amp; Cloudinary upload signing</li>
+              <li><code>/api/admin/applications/[id]/documents</code> — Authenticated staff document access</li>
+              <li><code>/api/upload/sign</code> &amp; <code>/api/images/[id]</code> — CMS media upload signing &amp; GridFS image streaming</li>
+              <li><code>/api/courses</code>, <code>/api/destinations</code>, <code>/api/journal</code>, <code>/api/services</code>, <code>/api/visas</code> — Public JSON catalog endpoints</li>
+              <li><code>/api/health</code> — Application health check</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>CLI &amp; Maintenance Scripts</h3>
+              <span class="pill gold">pnpm</span>
+            </div>
+            <ul>
+              <li><code>pnpm dev</code> / <code>pnpm build</code> / <code>pnpm start</code> — Next.js development and production lifecycle</li>
+              <li><code>pnpm db:seed</code> — Seeds starter destinations, courses, services, articles, and site singletons (<code>scripts/seed.ts</code>)</li>
+              <li><code>pnpm admin:create</code> — Bootstraps an initial admin account interactively (<code>scripts/create-admin.ts</code>)</li>
+              <li><code>pnpm typecheck</code> — Runs <code>next typegen &amp;&amp; tsc --noEmit</code></li>
+              <li><code>pnpm lint</code> &amp; <code>pnpm format</code> — ESLint 9 and Prettier + Tailwind class sorting</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 08 · Not Built -->
+      <section class="doc-section" id="code-left">
+        <div class="section-header">
+          <div class="section-kicker">08 · Not Built</div>
+          <h2>Code Tasks Not Done</h2>
+          <p>Everything that still needs code, including what was deliberately left out.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Not building</h3>
+              <span class="pill">8</span>
+            </div>
+            <ul>
+              <li>Counselling booking with calendar time slots — You decided not to build it.</li>
+              <li>Test prep sign-up, batch schedules and mock test booking — You decided not to build it.</li>
+              <li>Enquiry routing by type (new student, current student, partner) — You decided the current contact form is enough.</li>
+              <li>Automatic lead assignment — You asked for push notifications without it.</li>
+              <li>Document checklists per country, with verification status on uploads — You decided it is not needed.</li>
+              <li>Student application and offer status tracking — Out of budget.</li>
+              <li>Agent and partner portal — Out of budget.</li>
+              <li>Partner bulletins — Out of budget.</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Skipped for now</h3>
+              <span class="pill">2</span>
+            </div>
+            <ul>
+              <li>Mandatory academic and English fields in the online application — Skipped for now. Also no financial details yet.</li>
+              <li>Speed test (Lighthouse) and any fixes it shows — Skipped for now. Fixes can take longer.</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Optional, not built</h3>
+              <span class="pill">8</span>
+            </div>
+            <ul>
+              <li>Google Reviews embed</li>
+              <li>PDF downloads in guides</li>
+              <li>Editable quiz questions in admin — Countries are editable; the 6 questions and answers are not.</li>
+              <li>AI chatbot or live-chat service — The button-based FAQ chat covers the basics.</li>
+              <li>Cookie notice banner for the tracking pixels — Worth adding before the tracking IDs go in.</li>
+              <li>Certificate images for accreditations</li>
+              <li>University directory, separate from courses</li>
+              <li>External CRM sync</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 09 · Launch Checklist -->
+      <section class="doc-section" id="deployment">
+        <div class="section-header">
+          <div class="section-kicker">09 · Launch Checklist</div>
+          <h2>Non-Code Tasks for Deployment</h2>
+          <p>Setup, content and writing that need no code, in a sensible order.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Before the first deploy</h3>
+              <span class="pill gold">6</span>
+            </div>
+            <ul>
+              <li>Commit the work. Nothing from the recent changes is committed yet.</li>
+              <li>Generate the notification keys once: pnpm exec web-push generate-vapid-keys.</li>
+              <li>Add the environment variables in Vercel (Settings &gt; Environment Variables): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: plus an email you read, or your website address).</li>
+              <li>Add NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_META_PIXEL_ID and NEXT_PUBLIC_TIKTOK_PIXEL_ID when you have them. Each tracker stays off while its ID is empty.</li>
+              <li>Check the other variables in .env.example are set in Vercel too (database, sign-in secret, image storage).</li>
+              <li>Move the Vercel project to the Pro plan. The free Hobby plan is for personal, non-commercial use only.</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Right after the deploy</h3>
+              <span class="pill gold">5</span>
+            </div>
+            <ul>
+              <li>Sign in to admin on the live site and turn on notifications under Profile &amp; account on your phone and computer. On iPhone, add admin to the home screen first.</li>
+              <li>Press Send test, then submit a test enquiry and confirm the alert arrives.</li>
+              <li>Open the live site on your phone and check the chat button and the quiz button no longer overlap.</li>
+              <li>Run the speed test (Lighthouse) on the live address.</li>
+              <li>If you added tracking IDs, confirm GA4, Meta and TikTok each see a visit and a lead.</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Settings in admin</h3>
+              <span class="pill gold">3</span>
+            </div>
+            <ul>
+              <li>Business details: real WhatsApp number, phone, email, address, hours and map link.</li>
+              <li>Business details: Facebook, Instagram, YouTube, TikTok and LinkedIn links (they currently point to the contact page).</li>
+              <li>Business details: accreditations and registration numbers.</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Content in admin</h3>
+              <span class="pill gold">6</span>
+            </div>
+            <ul>
+              <li>Review and publish the five drafts (1 destination, 2 test prep pages, 2 guides or articles).</li>
+              <li>Check the quiz country rules under Quiz countries.</li>
+              <li>Check the five starter answers under Pages &gt; Chat questions.</li>
+              <li>Fill in intakes, tuition, entry requirements and scholarships on each course so the filters appear.</li>
+              <li>Replace sample partners, testimonials and visa entries with real ones.</li>
+              <li>Add counsellor photos and credentials.</li>
+            </ul>
+          </article>
+
+          <article class="card searchable">
+            <div class="card-top">
+              <h3>Writing</h3>
+              <span class="pill gold">7</span>
+            </div>
+            <ul>
+              <li>Refund and deferral rules.</li>
+              <li>Cookie and pixel wording on the Privacy page.</li>
+              <li>Pre-departure guide.</li>
+              <li>Checklists and visa update guides.</li>
+              <li>Career pathway guides.</li>
+              <li>Destination details: tuition, living costs, work rights and visa steps.</li>
+              <li>Education loan page (optional).</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>DETAIL Education Consultancy · System Features Documentation</span>
+    <span>Generated from local repository source (<code>src/</code>, <code>public/</code>, <code>scripts/</code>)</span>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const saved = localStorage.getItem("detail-docs-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let theme = saved || (prefersDark ? "dark" : "light");
+
+      function applyTheme(next) {
+        theme = next;
+        root.setAttribute("data-theme", next);
+        toggle.textContent = next === "dark" ? "Light mode" : "Dark mode";
+      }
+
+      applyTheme(theme);
+      toggle.addEventListener("click", () => {
+        const next = theme === "dark" ? "light" : "dark";
+        localStorage.setItem("detail-docs-theme", next);
+        applyTheme(next);
+      });
+
+      // Live search filter
+      const searchInput = document.getElementById("searchInput");
+      const sections = [...document.querySelectorAll("section.doc-section")];
+      const items = [...document.querySelectorAll(".searchable")];
+      const emptyState = document.getElementById("emptyState");
+
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        items.forEach((el) => {
+          const match = !q || el.textContent.toLowerCase().includes(q);
+          el.hidden = !match;
+          if (match) visibleCount++;
+        });
+
+        sections.forEach((sec) => {
+          const hasVisible = !!sec.querySelector(".searchable:not([hidden])");
+          sec.hidden = !hasVisible;
+        });
+
+        emptyState.classList.toggle("visible", visibleCount === 0);
+      });
+
+      // Active TOC highlight on scroll
+      const tocLinks = [...document.querySelectorAll("#toc a")];
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -70% 0px" }
+      );
+      sections.forEach((sec) => observer.observe(sec));
+    })();
+  </script>
+</body>
+</html>

@@ -733,8 +733,57 @@ export const eligibilityQuiz = defineSingleton({
   ],
 })
 
+export const chatHelp = defineSingleton({
+  key: "chat-help",
+  title: "Chat questions",
+  description:
+    "Ready-made questions and answers behind the chat button on every public page. Remove them all to make the button open WhatsApp directly.",
+  permission: "content.manage",
+  publicPath: "/",
+  cacheTags: ["page-chat-help"],
+  schema: z.object({
+    greeting: text(160),
+    faqs: z
+      .array(
+        z.object({
+          question: text(100),
+          answer: text(500),
+          link: z
+            .string()
+            .trim()
+            .max(200)
+            .regex(/^$|^\/(?!\/)|^https:\/\//, "Start with / or https://")
+            .default(""),
+        })
+      )
+      .max(10)
+      .default([]),
+  }),
+  sections: [
+    {
+      title: "Chat button",
+      fields: [
+        { type: "text", name: "greeting", label: "Greeting", wide: true },
+        {
+          type: "repeater",
+          name: "faqs",
+          label: "Questions",
+          itemLabel: "Question",
+          max: 10,
+          wide: true,
+          fields: [
+            { name: "question", label: "Question", type: "text", wide: true },
+            { name: "answer", label: "Answer", type: "textarea", wide: true },
+            { name: "link", label: "Page to link to (optional), e.g. /contact", type: "text", wide: true },
+          ],
+        },
+      ],
+    },
+  ],
+})
+
 /** Editable pages shown under Admin → Pages. Business details has its own menu item. */
-export const PAGES = { home, about, eligibilityQuiz, privacy, terms } satisfies Record<
+export const PAGES = { home, about, eligibilityQuiz, chatHelp, privacy, terms } satisfies Record<
   string,
   SingletonDef
 >

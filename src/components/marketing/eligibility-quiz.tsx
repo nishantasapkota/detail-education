@@ -125,7 +125,7 @@ export function EligibilityQuiz({ whatsappUrl }: Props) {
         type="button"
         data-lenis-prevent
         aria-label="Open the 60-second study eligibility quiz"
-        className="fixed right-[max(1.25rem,env(safe-area-inset-right))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-[45] flex cursor-pointer touch-manipulation items-center gap-3 rounded-full border border-white/15 bg-brand-forest p-2 text-left text-white shadow-[0_16px_50px_-16px_rgb(20_39_32/0.7)] transition select-none active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 sm:right-7 sm:bottom-7 sm:py-2.5 sm:pr-5 sm:pl-2.5 sm:hover:-translate-y-1 sm:hover:bg-brand-forest-dark"
+        className="fixed right-[max(0.8125rem,env(safe-area-inset-right))] bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[45] flex cursor-pointer touch-manipulation items-center gap-3 rounded-full border border-white/15 bg-brand-forest p-2 text-left text-white shadow-[0_16px_50px_-16px_rgb(20_39_32/0.7)] transition select-none active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 sm:right-6 sm:py-2.5 sm:pr-5 sm:pl-2.5 sm:hover:-translate-y-1 sm:hover:bg-brand-forest-dark"
       >
         <span className="pointer-events-none flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-forest">
           <GraduationCap aria-hidden className="size-5" />

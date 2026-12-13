@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db/mongoose"
 import {
   ABOUT_DEFAULTS,
   BUSINESS_DEFAULTS,
+  CHAT_HELP_DEFAULTS,
   ELIGIBILITY_QUIZ_DEFAULTS,
   HOME_DEFAULTS,
   PRIVACY_DEFAULTS,
@@ -23,6 +24,7 @@ export const SINGLETON_DEFAULTS: Record<string, Record<string, unknown>> = {
   about: ABOUT_DEFAULTS,
   "eligibility-quiz": ELIGIBILITY_QUIZ_DEFAULTS,
   business: BUSINESS_DEFAULTS,
+  "chat-help": CHAT_HELP_DEFAULTS,
   privacy: PRIVACY_DEFAULTS,
   terms: TERMS_DEFAULTS,
 }

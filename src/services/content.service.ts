@@ -9,6 +9,7 @@ import {
 import {
   ABOUT_DEFAULTS,
   BUSINESS_DEFAULTS,
+  CHAT_HELP_DEFAULTS,
   ELIGIBILITY_QUIZ_DEFAULTS,
   HOME_DEFAULTS,
   SEED_COURSES,
@@ -40,6 +41,7 @@ import {
   home,
   privacy,
   terms,
+  chatHelp,
 } from "@/lib/cms/singletons"
 import { connectDB } from "@/lib/db/mongoose"
 import { readSingletonValues } from "@/services/singleton.service"
@@ -280,6 +282,13 @@ export async function getBusiness(): Promise<BusinessContent> {
     ...values,
     whatsappUrl: `https://wa.me/${values.whatsappNumber}?text=${greeting}`,
   }
+}
+
+export async function getChatHelp(): Promise<typeof CHAT_HELP_DEFAULTS> {
+  "use cache"
+  cacheLife("days")
+  cacheTag("page-chat-help")
+  return readSingletonValues<typeof CHAT_HELP_DEFAULTS>(chatHelp)
 }
 
 export async function getLegalPage(

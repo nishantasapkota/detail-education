@@ -508,3 +508,35 @@ export const ELIGIBILITY_QUIZ_DEFAULTS = {
 }
 
 export { SEED_ARTICLES } from "./seed-articles.ts"
+
+/** Starter answers for the chat button. Edit in Admin → Pages → Chat questions. */
+export const CHAT_HELP_DEFAULTS = {
+  greeting: "Hi! Pick a question, or message us on WhatsApp.",
+  faqs: [
+    {
+      question: "Is the first counselling session free?",
+      answer: "Yes. The first session is free, and parents are welcome to join.",
+      link: "/online-consultation",
+    },
+    {
+      question: "Which countries can I study in?",
+      answer: "See our destinations page for the countries we guide students to.",
+      link: "/destinations",
+    },
+    {
+      question: "Do you help with IELTS and other tests?",
+      answer: "Yes, we offer preparation for IELTS, PTE, TOEFL and the Digital SAT.",
+      link: "/test-preparation",
+    },
+    {
+      question: "How do I apply?",
+      answer: "You can fill in the online application and upload your documents there.",
+      link: "/online-application",
+    },
+    {
+      question: "Where is your office?",
+      answer: "Our addresses, opening hours and maps are on the contact page.",
+      link: "/contact",
+    },
+  ],
+}
