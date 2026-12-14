@@ -276,7 +276,7 @@ export function DestinationTabs({
         aria-roledescription="carousel"
         // Padding inside the scroller leaves room for the hover lift and shadow,
         // which overflow clipping would otherwise cut off.
-        className="no-scrollbar -mx-6 -my-4 flex snap-x snap-mandatory scroll-px-6 items-start gap-6 overflow-x-auto overscroll-x-contain px-6 py-4 pb-12 md:mx-0 md:scroll-px-0 md:px-0 lg:gap-8"
+        className="no-scrollbar -mx-6 -my-8 flex snap-x snap-mandatory scroll-px-6 items-start gap-6 overflow-x-auto overscroll-x-contain px-6 py-8 pb-14 md:mx-0 md:scroll-px-0 md:px-0 lg:gap-8"
       >
         {items.length > 0 ? (
           items.map((d, i) => <DestinationCard key={d.slug} destination={d} index={i} />)
