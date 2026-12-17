@@ -16,11 +16,17 @@ export async function saveSingletonAction(key: string, input: unknown) {
     const user = await requireUser(def.permission)
     await saveSingleton(def, input, user)
     for (const tag of def.cacheTags) updateTag(tag)
+    const isSettings = def.key === "business" || def.key === "site-settings"
     await logActivity(user, {
       action: "edited",
-      resource: "Page",
+      resource: isSettings ? "Settings" : "Page",
       title: def.title,
-      href: def.key === "business" ? "/admin/business" : `/admin/pages/${def.key}`,
+      href:
+        def.key === "business"
+          ? "/admin/business"
+          : def.key === "site-settings"
+            ? "/admin/settings"
+            : `/admin/pages/${def.key}`,
     })
   })
 }

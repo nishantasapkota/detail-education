@@ -87,3 +87,36 @@ export async function notifyNewLead(lead: {
     console.error("[push] new lead notification failed", error)
   }
 }
+
+/** Alerts admins when MongoDB storage crosses 75% (warning) or 90% (critical). */
+export async function notifyStorageWarning(info: {
+  level: "warning" | "critical"
+  usedMB: number
+  quotaMB: number
+  percent: number
+}): Promise<number> {
+  try {
+    if (!pushKeys()) return 0
+    await connectDB()
+    const staff = await User.find({ active: { $ne: false } })
+      .select("role")
+      .lean<{ _id: unknown; role: Role }[]>()
+    const adminIds = staff
+      .filter((s) => can(s.role, "settings.manage"))
+      .map((s) => String(s._id))
+    if (adminIds.length === 0) return 0
+
+    const pct = Math.round(info.percent)
+    return await sendPush(adminIds, {
+      title:
+        info.level === "critical"
+          ? `Database almost full (${pct}%)`
+          : `Database storage warning (${pct}%)`,
+      body: `${info.usedMB.toFixed(1)} MB of ${info.quotaMB} MB used · Export leads or clean up old data.`,
+      url: "/admin#database-storage",
+    })
+  } catch (error) {
+    console.error("[push] storage warning notification failed", error)
+    return 0
+  }
+}

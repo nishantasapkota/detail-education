@@ -33,6 +33,7 @@ import {
   SEED_TEAM,
   SEED_TESTIMONIALS,
   SEED_VISA_SUCCESSES,
+  SITE_SETTINGS_DEFAULTS,
   TERMS_DEFAULTS,
 } from "../src/data/site-content.ts"
 
@@ -179,6 +180,7 @@ const singletons = {
   about: ABOUT_DEFAULTS,
   "eligibility-quiz": ELIGIBILITY_QUIZ_DEFAULTS,
   business: BUSINESS_DEFAULTS,
+  "site-settings": SITE_SETTINGS_DEFAULTS,
   privacy: PRIVACY_DEFAULTS,
   terms: TERMS_DEFAULTS,
 }

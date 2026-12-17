@@ -2,16 +2,22 @@ import "jodit/es2021/jodit.min.css"
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { Suspense } from "react"
 
 import { PageSkeleton } from "@/components/admin/page-parts"
 import { AdminSidebar } from "@/components/admin/sidebar"
+import { StorageWarningBanner } from "@/components/admin/storage-banner"
 import { AdminTopbar } from "@/components/admin/topbar"
 import { ROUTES } from "@/config/site"
 import { can } from "@/lib/auth/roles"
 import { getCurrentUser } from "@/lib/auth/session"
 import { countNewApplications } from "@/services/application.service"
 import { countNewLeads } from "@/services/lead.service"
+import {
+  getDatabaseStorageStats,
+  maybeAlertLowStorage,
+} from "@/services/storage.service"
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Detail admin" },
@@ -42,10 +48,15 @@ async function Chrome({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
   if (!user) redirect(ROUTES.login)
 
-  const [newLeads, newApplications] = await Promise.all([
+  const seesStorage = can(user.role, "settings.manage")
+  const [newLeads, newApplications, storage] = await Promise.all([
     can(user.role, "leads.manage") ? countNewLeads().catch(() => 0) : 0,
     can(user.role, "applications.manage") ? countNewApplications().catch(() => 0) : 0,
+    seesStorage ? getDatabaseStorageStats({ includeCollections: false }) : null,
   ])
+  if (storage && storage.level !== "ok") {
+    after(() => maybeAlertLowStorage(storage))
+  }
   const badges = { newLeads, newApplications }
 
   return (
@@ -56,6 +67,7 @@ async function Chrome({ children }: { children: React.ReactNode }) {
           user={{ name: user.name, email: user.email, role: user.role }}
           badges={badges}
         />
+        {storage && storage.level !== "ok" && <StorageWarningBanner stats={storage} />}
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
             <Suspense fallback={<PageSkeleton />}>{children}</Suspense>

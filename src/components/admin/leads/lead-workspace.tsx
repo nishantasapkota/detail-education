@@ -3,6 +3,7 @@
 import {
   Activity,
   Check,
+  Clock,
   MessageSquarePlus,
   Send,
   Trash2,
@@ -147,6 +148,20 @@ export function LeadWorkspace({
               )
             })}
           </div>
+
+          {lead.autoDeleteAt && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/8 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+              <Clock className="mt-0.5 size-3.5 shrink-0" />
+              <span>
+                Scheduled for automatic deletion on{" "}
+                <strong className="font-semibold">
+                  {formatDate(lead.autoDeleteAt, true)}
+                </strong>{" "}
+                (7 days after closing). Move back to an active stage to cancel, or export
+                leads to Excel from the Leads page first.
+              </span>
+            </div>
+          )}
 
           <div className="grid gap-1.5 border-t border-border/70 pt-4 sm:max-w-sm">
             <label

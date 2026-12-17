@@ -18,6 +18,7 @@ import {
   Newspaper,
   PanelsTopLeft,
   Route,
+  SlidersHorizontal,
   UserCog,
   Users,
   type LucideIcon,
@@ -249,6 +250,13 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Settings",
     showSectionTabs: true,
     items: [
+      {
+        href: "/admin/settings",
+        label: "Site settings",
+        description: "Homepage event popup controls and site-wide behaviour",
+        icon: SlidersHorizontal,
+        permission: "settings.manage",
+      },
       {
         href: "/admin/business",
         label: "Business details",

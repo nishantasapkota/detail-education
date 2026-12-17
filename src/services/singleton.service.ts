@@ -10,12 +10,13 @@ import {
   ELIGIBILITY_QUIZ_DEFAULTS,
   HOME_DEFAULTS,
   PRIVACY_DEFAULTS,
+  SITE_SETTINGS_DEFAULTS,
   TERMS_DEFAULTS,
 } from "@/data/site-content"
 
 /**
- * Single editable documents (page copy, business details), stored in the
- * `site_content` collection under their key. Reads always merge over the
+ * Single editable documents (page copy, business details, site settings), stored
+ * in the `site_content` collection under their key. Reads always merge over the
  * bundled defaults, so a new field never shows up empty.
  */
 
@@ -24,6 +25,7 @@ export const SINGLETON_DEFAULTS: Record<string, Record<string, unknown>> = {
   about: ABOUT_DEFAULTS,
   "eligibility-quiz": ELIGIBILITY_QUIZ_DEFAULTS,
   business: BUSINESS_DEFAULTS,
+  "site-settings": SITE_SETTINGS_DEFAULTS,
   "chat-help": CHAT_HELP_DEFAULTS,
   privacy: PRIVACY_DEFAULTS,
   terms: TERMS_DEFAULTS,

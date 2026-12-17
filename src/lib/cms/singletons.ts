@@ -783,12 +783,118 @@ export const chatHelp = defineSingleton({
   ],
 })
 
-/** Editable pages shown under Admin → Pages. Business details has its own menu item. */
+export const siteSettings = defineSingleton({
+  key: "site-settings",
+  title: "Site settings",
+  description:
+    "Control site-wide features, including enabling, disabling, and editing the homepage event popup.",
+  permission: "settings.manage",
+  publicPath: "/",
+  cacheTags: ["site-settings"],
+  schema: z.object({
+    eventPopupEnabled: z.boolean().default(true),
+    eventPopupDelaySeconds: z.coerce.number().int().min(0).max(30).default(1),
+    eventPopupBadge: z.string().trim().max(50).default("Upcoming Event"),
+    eventPopupHeadline: z.string().trim().max(120).default(""),
+    eventPopupDescription: z.string().trim().max(280).default(""),
+    eventPopupDateLabel: z.string().trim().max(100).default(""),
+    eventPopupImage: imageUrl().default(null),
+    eventPopupCtaLabel: z.string().trim().max(40).default("View event details"),
+    eventPopupCtaHref: z
+      .string()
+      .trim()
+      .max(200)
+      .regex(/^$|^\/(?!\/)|^https:\/\//, "Start with / or https://")
+      .default(""),
+  }),
+  sections: [
+    {
+      title: "Homepage event popup",
+      description:
+        "Shown to visitors on the home page (/). Automatically displays your featured or next upcoming published event, or use the fields below to customize or override the popup.",
+      fields: [
+        {
+          type: "boolean",
+          name: "eventPopupEnabled",
+          label: "Enable homepage event popup",
+          help: "Turn on to show the event popup on the home page. Turn off to disable it completely.",
+          wide: true,
+        },
+        {
+          type: "text",
+          name: "eventPopupBadge",
+          label: "Badge label",
+          placeholder: "Upcoming Event",
+          help: "Short gold label shown above the headline. Leave empty to use the event type.",
+        },
+        {
+          type: "number",
+          name: "eventPopupDelaySeconds",
+          label: "Delay before showing (seconds)",
+          min: 0,
+          max: 30,
+          help: "Wait a moment after the homepage loads before opening (0–30 seconds).",
+        },
+        {
+          type: "text",
+          name: "eventPopupHeadline",
+          label: "Event headline",
+          placeholder: "e.g. Study Abroad Info Session & Open Day",
+          wide: true,
+          help: "Main title shown in the popup. Leave empty to automatically pull from your next upcoming published event.",
+        },
+        {
+          type: "textarea",
+          name: "eventPopupDescription",
+          label: "Event description",
+          rows: 3,
+          placeholder: "Short summary of what students and parents will learn",
+          wide: true,
+          help: "Leave empty to automatically pull from your next upcoming published event.",
+        },
+        {
+          type: "text",
+          name: "eventPopupDateLabel",
+          label: "Date, time & venue",
+          placeholder: "e.g. Saturday, 11:00 AM – 4:00 PM · Putalisadak, Kathmandu",
+          wide: true,
+          help: "Leave empty to automatically use the upcoming published event's date and location.",
+        },
+        {
+          type: "text",
+          name: "eventPopupCtaLabel",
+          label: "Button label",
+          placeholder: "Reserve a free seat",
+          help: "Text on the primary button inside the popup.",
+        },
+        {
+          type: "text",
+          name: "eventPopupCtaHref",
+          label: "Button link",
+          placeholder: "/online-consultation or /event",
+          help: "Page path (/…) or full URL (https://…). Leave empty to link to the upcoming event page.",
+        },
+        {
+          type: "image",
+          name: "eventPopupImage",
+          label: "Event poster or banner image (optional)",
+          wide: true,
+          help: "Upload or pick a flyer/poster from the media library. Leave empty to use the event's cover image or a styled header.",
+        },
+      ],
+    },
+  ],
+})
+
+/** Editable pages shown under Admin → Pages. Business details and Site settings have their own menu items. */
 export const PAGES = { home, about, eligibilityQuiz, chatHelp, privacy, terms } satisfies Record<
   string,
   SingletonDef
 >
-export const SINGLETONS = { ...PAGES, business } satisfies Record<string, SingletonDef>
+export const SINGLETONS = { ...PAGES, business, siteSettings } satisfies Record<
+  string,
+  SingletonDef
+>
 
 export function getSingleton(key: string): SingletonDef | null {
   return (

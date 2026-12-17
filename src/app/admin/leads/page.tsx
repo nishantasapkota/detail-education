@@ -1,8 +1,9 @@
-import { Inbox, UserCheck } from "lucide-react"
+import { Clock, Download, Inbox, UserCheck } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
 import { AddLeadButton } from "@/components/admin/leads/add-lead"
+import { ExportLeadsButton } from "@/components/admin/leads/export-leads-button"
 import { LeadsTable } from "@/components/admin/leads/leads-table"
 import { ListToolbar } from "@/components/admin/list-toolbar"
 import { groupTabsForPath } from "@/components/admin/nav"
@@ -17,7 +18,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { requireUserOrRedirect } from "@/lib/auth/session"
 import { cn } from "@/lib/utils"
 import { LEAD_STATUSES } from "@/lib/validations/lead"
-import { listLeads } from "@/services/lead.service"
+import { CLOSED_LEAD_RETENTION_DAYS, listLeads } from "@/services/lead.service"
 
 export const metadata: Metadata = { title: "Leads" }
 
@@ -52,6 +53,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
   }
 
   const isFiltered = Boolean(query.q || query.status || query.mine)
+  const closedCount = data.byStatus.lost + data.byStatus.enrolled
 
   return (
     <>
@@ -63,10 +65,43 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
             {data.all}
           </span>
         }
-        actions={<AddLeadButton />}
+        actions={
+          <>
+            <ExportLeadsButton
+              status={query.status}
+              q={query.q}
+              mine={query.mine}
+              totalAll={data.all}
+              totalFiltered={data.total}
+              totalClosed={closedCount}
+            />
+            <AddLeadButton />
+          </>
+        }
       />
 
       <SectionTabs items={tabs} activeHref="/admin/leads" />
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-muted/35 px-4 py-2.5 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <Clock className="size-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
+          <span>
+            <strong className="font-medium text-foreground">7-day auto-cleanup:</strong>{" "}
+            Lost and enrolled (converted) leads are automatically deleted{" "}
+            {CLOSED_LEAD_RETENTION_DAYS} days after closing to conserve database storage.
+          </span>
+        </span>
+        {closedCount > 0 && (
+          <a
+            href="/api/admin/leads/export?status=closed"
+            download
+            className="inline-flex shrink-0 items-center gap-1.5 font-medium text-brand-forest-mid underline-offset-4 hover:underline dark:text-brand-gold"
+          >
+            <Download className="size-3.5" />
+            Backup {closedCount} closing lead{closedCount === 1 ? "" : "s"} (.xlsx)
+          </a>
+        )}
+      </div>
 
       <Panel className="overflow-hidden">
         {/* Stage filter strip */}

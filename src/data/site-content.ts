@@ -540,3 +540,17 @@ export const CHAT_HELP_DEFAULTS = {
     },
   ],
 }
+
+/** Global site-wide settings. Edit in Admin → Settings → Site settings. */
+export const SITE_SETTINGS_DEFAULTS = {
+  eventPopupEnabled: true,
+  eventPopupDelaySeconds: 1,
+  eventPopupBadge: "Upcoming Event · Kathmandu",
+  eventPopupHeadline: "Study Abroad Info Session & Open Day",
+  eventPopupDescription:
+    "Meet our Kathmandu counsellors in person to explore 2027 university intakes, scholarships, realistic budgets, and visa timelines.",
+  eventPopupDateLabel: "This Saturday · 11:00 AM – 4:00 PM · Putalisadak, Kathmandu",
+  eventPopupImage: null as string | null,
+  eventPopupCtaLabel: "Reserve a free seat",
+  eventPopupCtaHref: "/online-consultation",
+}

@@ -21,14 +21,19 @@ export const NAV_LINKS = [
  * to add a city. `label` says where the name sits relative to the dot.
  */
 export const MAP_VIEWBOX = { width: 135, height: 64 } as const
-export const MAP_HUB = { x: 99.5, y: 27.71, name: "Kathmandu" } as const
+export const MAP_HUB = { x: 99.68, y: 27.64, name: "Kathmandu" } as const
 export const MAP_DESTINATIONS = [
-  { id: "canada", name: "Canada", x: 21.5, y: 17.32, label: "above", tip: "PGWP • Top Co-op" },
-  { id: "usa", name: "USA", x: 40, y: 21.65, label: "above", tip: "4,000+ Colleges • OPT" },
-  { id: "uk", name: "UK", x: 67.5, y: 15.59, label: "left", tip: "Russell Group • 1-Yr MSc" },
-  { id: "germany", name: "Germany", x: 72.5, y: 15.59, label: "right", tip: "Low Tuition • TU9 Tech" },
-  { id: "japan", name: "Japan", x: 120.5, y: 24.25, label: "above", tip: "MEXT • STEM Innovation" },
-  { id: "australia", name: "Australia", x: 124.5, y: 51.96, label: "left", tip: "Group of 8 • PSW Rights" },
+  { id: "canada", name: "Canada", x: 39.5, y: 19.2, label: "below", tip: "PGWP • Top Co-op" },
+  { id: "uk", name: "UK", x: 67.45, y: 15.83, label: "left", tip: "Russell Group • 1-Yr MSc" },
+  { id: "finland", name: "Finland", x: 77.21, y: 8.64, label: "right", tip: "Nordic Innovation • Scholarships" },
+  { id: "italy", name: "Italy", x: 72.21, y: 20.81, label: "left", tip: "Public Unis • Low Tuition" },
+  { id: "malta", name: "Malta", x: 72.92, y: 24.0, label: "below", tip: "English-Taught • EU Gateway" },
+  { id: "cyprus", name: "Cyprus", x: 80.11, y: 24.37, label: "above", tip: "Affordable EU • Flexible Entry" },
+  { id: "dubai", name: "Dubai", x: 88.34, y: 28.7, label: "below", tip: "Global Campuses • Fast Visa" },
+  { id: "india", name: "India", x: 96.7, y: 31.2, label: "below", tip: "Top Tech & Medical Unis" },
+  { id: "japan", name: "Japan", x: 120.16, y: 24.12, label: "above", tip: "MEXT • STEM Innovation" },
+  { id: "australia", name: "Australia", x: 117.5, y: 49.2, label: "left", tip: "Group of 8 • PSW Rights" },
+  { id: "new-zealand", name: "New Zealand", x: 133.4, y: 53.6, label: "aboveLeft", tip: "Top 8 Unis • 3-Yr PSW" },
 ] as const
 
 /* Everything else on the home page is edited in the admin (see src/data/site-content.ts for defaults). */

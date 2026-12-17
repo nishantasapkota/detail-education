@@ -16,6 +16,7 @@ import {
   SEED_SERVICES,
   SEED_TEAM,
   SEED_TESTIMONIALS,
+  SITE_SETTINGS_DEFAULTS,
 } from "@/data/site-content"
 import { COURSE_FIELDS, SEED_STUDY_COURSES } from "@/data/seed-courses"
 import { SERVICE_CATEGORIES, SEED_OFFERING_SERVICES } from "@/data/seed-services"
@@ -40,6 +41,7 @@ import {
   eligibilityQuiz,
   home,
   privacy,
+  siteSettings,
   terms,
   chatHelp,
 } from "@/lib/cms/singletons"
@@ -69,6 +71,7 @@ export type HomeContent = typeof HOME_DEFAULTS
 export type AboutContent = typeof ABOUT_DEFAULTS
 export type EligibilityQuizContent = typeof ELIGIBILITY_QUIZ_DEFAULTS
 export type BusinessContent = typeof BUSINESS_DEFAULTS & { whatsappUrl: string }
+export type SiteSettingsContent = typeof SITE_SETTINGS_DEFAULTS
 
 export type ProcessStep = {
   slug: string
@@ -188,8 +191,27 @@ export type PublicEvent = {
   summary: string
   coverImage: string | null
   registrationOpen: boolean
+  featuredInPopup: boolean
 }
 export type PublicEventDetail = PublicEvent & { body: string }
+
+export type EventPopupData = {
+  signature: string
+  badge: string
+  title: string
+  description: string
+  image: string | null
+  startsAt: string | null
+  dateLabel: string
+  location: string
+  isOnlineOnly: boolean
+  registrationOpen: boolean | null
+  ctaLabel: string
+  ctaHref: string
+  ctaExternal: boolean
+  delaySeconds: number
+  eventSlug: string | null
+}
 
 async function find(
   collection: string,
@@ -289,6 +311,13 @@ export async function getChatHelp(): Promise<typeof CHAT_HELP_DEFAULTS> {
   cacheLife("days")
   cacheTag("page-chat-help")
   return readSingletonValues<typeof CHAT_HELP_DEFAULTS>(chatHelp)
+}
+
+export async function getSiteSettings(): Promise<SiteSettingsContent> {
+  "use cache"
+  cacheLife("days")
+  cacheTag("site-settings")
+  return readSingletonValues<SiteSettingsContent>(siteSettings)
 }
 
 export async function getLegalPage(
@@ -638,6 +667,7 @@ export async function getEvents(): Promise<PublicEvent[]> {
         summary: String(d.summary ?? ""),
         coverImage: (d.coverImage as string | null) ?? null,
         registrationOpen: d.registrationOpen !== false,
+        featuredInPopup: Boolean(d.featuredInPopup),
       })),
     () => []
   )
@@ -663,6 +693,81 @@ export async function getHomeEvents(limit = 3): Promise<PublicEvent[]> {
   if (upcoming.length > 0) return upcoming.slice(0, limit)
   // If all published events have already passed, show the most recent ones.
   return [...all].reverse().slice(0, limit)
+}
+
+/**
+ * Resolves the homepage event popup payload from Site settings + upcoming published events.
+ * Returns null when disabled in Site settings or when there is neither an upcoming event
+ * nor custom popup headline/image configured.
+ */
+export async function getEventPopupData(): Promise<EventPopupData | null> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag("site-settings", "events")
+
+  const [settings, events] = await Promise.all([getSiteSettings(), getEvents()])
+  if (!settings.eventPopupEnabled) return null
+
+  const now = Date.now()
+  const upcoming = events.filter((event) => {
+    const end = event.endsAt
+      ? new Date(event.endsAt).getTime()
+      : new Date(event.startsAt).getTime()
+    return !Number.isNaN(end) && end >= now
+  })
+
+  const promotedEvent =
+    upcoming.find((event) => event.featuredInPopup) ?? upcoming[0] ?? null
+
+  const customTitle = settings.eventPopupHeadline.trim()
+  const customDescription = settings.eventPopupDescription.trim()
+  const customDateLabel = settings.eventPopupDateLabel.trim()
+  const customImage = settings.eventPopupImage || null
+  const customHref = settings.eventPopupCtaHref.trim()
+
+  // Do not display an empty popup if no upcoming event and no custom title/poster exist.
+  if (!promotedEvent && !customTitle && !customImage) return null
+
+  const title = customTitle || promotedEvent?.title || ""
+  const description = customDescription || promotedEvent?.summary || ""
+  const image = customImage || promotedEvent?.coverImage || null
+  const badge = settings.eventPopupBadge.trim() || promotedEvent?.type || "Upcoming Event"
+  const ctaHref = customHref || (promotedEvent ? `/events/${promotedEvent.slug}` : "/event")
+  const ctaLabel =
+    settings.eventPopupCtaLabel.trim() ||
+    (promotedEvent ? "View event details" : "Explore events")
+
+  const startsAt = customDateLabel ? null : (promotedEvent?.startsAt ?? null)
+  const location = customDateLabel ? "" : (promotedEvent?.location ?? "")
+  const isOnlineOnly =
+    !customDateLabel && !!promotedEvent && !promotedEvent.location && !!promotedEvent.meetingUrl
+
+  const signature = [
+    promotedEvent?.slug ?? "custom",
+    title,
+    image ?? "",
+    ctaHref,
+    customDateLabel,
+    startsAt ?? "",
+  ].join("|")
+
+  return {
+    signature,
+    badge,
+    title,
+    description,
+    image,
+    startsAt,
+    dateLabel: customDateLabel,
+    location,
+    isOnlineOnly,
+    registrationOpen: promotedEvent ? promotedEvent.registrationOpen : null,
+    ctaLabel,
+    ctaHref,
+    ctaExternal: ctaHref.startsWith("https://"),
+    delaySeconds: settings.eventPopupDelaySeconds,
+    eventSlug: promotedEvent?.slug ?? null,
+  }
 }
 
 export async function getEvent(slug: string): Promise<PublicEventDetail | null> {
@@ -692,6 +797,7 @@ export async function getEvent(slug: string): Promise<PublicEventDetail | null> 
           body: String(d.body ?? ""),
           coverImage: (d.coverImage as string | null) ?? null,
           registrationOpen: d.registrationOpen !== false,
+          featuredInPopup: Boolean(d.featuredInPopup),
         })
       ),
     () => []

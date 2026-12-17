@@ -68,6 +68,11 @@ export function LeadsTable({ items }: { items: LeadRow[] }) {
                 </td>
                 <td className="px-4 py-3">
                   <StatusPill status={lead.status} />
+                  {lead.autoDeleteAt && (
+                    <span className="mt-1 block text-[11px] text-muted-foreground">
+                      Deletes {formatDate(lead.autoDeleteAt)}
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   {lead.assignedName ? (

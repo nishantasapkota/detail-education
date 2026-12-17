@@ -8,20 +8,20 @@ import type { HomeContent } from "@/services/content.service"
 
 export function Hero({ content: c }: { content: HomeContent }) {
   return (
-    <section className="relative overflow-hidden bg-brand-forest pt-16 pb-20 text-white lg:pt-24 lg:pb-32">
+    <section className="relative overflow-hidden bg-brand-forest pt-12 pb-16 text-white lg:pt-14 lg:pb-20">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_40%,rgb(227_157_72/0.12)_0%,transparent_65%)] opacity-80"
       />
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="relative z-10 lg:col-span-6 lg:pr-4">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
+          <div className="relative z-20 lg:col-span-5 lg:pr-2">
             <HeroTitle title={c.heroTitle} eyebrow={c.heroEyebrow} />
-            <Reveal stagger={0.12} y={20} delay={0.7} className="mt-8 space-y-8">
+            <Reveal stagger={0.12} y={20} delay={0.7} className="mt-7 space-y-7">
               <p className="max-w-md text-lg leading-relaxed text-pretty text-emerald-100/75 lg:text-xl">
                 {c.heroSubtitle}
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <GoldButton href="/#consultation">{c.heroPrimaryCta}</GoldButton>
                 <Link
                   href="/#destinations"
@@ -30,7 +30,7 @@ export function Hero({ content: c }: { content: HomeContent }) {
                   {c.heroSecondaryCta}
                 </Link>
               </div>
-              <div className="flex items-center gap-2.5 pt-3 text-xs font-medium text-emerald-200/90 lg:text-sm">
+              <div className="flex items-center gap-2.5 pt-2 text-xs font-medium text-emerald-200/90 lg:text-sm">
                 <span className="inline-flex animate-check-ripple items-center justify-center rounded-full p-0.5 text-base text-brand-gold motion-reduce:animate-none">
                   ✓
                 </span>
@@ -39,11 +39,11 @@ export function Hero({ content: c }: { content: HomeContent }) {
             </Reveal>
           </div>
 
-          <div className="relative flex flex-col items-center justify-center gap-4 min-[1400px]:-mr-20 lg:col-span-6 lg:-mr-6 lg:min-h-[480px] xl:-mr-12 2xl:-mr-28">
+          <div className="relative z-10 flex flex-col items-center justify-start gap-4 lg:col-span-7 lg:-mt-6 lg:-ml-40 lg:-mr-10 lg:min-h-[460px] xl:-ml-48 xl:-mr-12 2xl:-ml-56">
             <RouteMap />
             <Link
               href="/#destinations"
-              className="group max-w-[260px] animate-float self-end rounded-2xl border border-white/60 bg-white/95 p-4 text-brand-charcoal shadow-2xl backdrop-blur-md transition-shadow duration-300 hover:shadow-emerald-950/20 motion-reduce:animate-none min-[1400px]:mr-20 lg:mr-6 xl:mr-12 2xl:mr-28"
+              className="group relative z-20 max-w-[260px] animate-float self-center rounded-2xl border border-white/60 bg-white/95 p-4 text-brand-charcoal shadow-2xl backdrop-blur-md transition-shadow duration-300 hover:shadow-emerald-950/20 motion-reduce:animate-none lg:-mt-10 lg:mr-28"
             >
               <span className="flex items-start justify-between gap-2">
                 <span>

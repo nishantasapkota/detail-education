@@ -4,6 +4,7 @@ import { Consultation } from "@/components/marketing/consultation"
 import { DocumentationTimeline } from "@/components/marketing/documentation-timeline"
 import { Destinations } from "@/components/marketing/destinations"
 import { EligibilityQuiz } from "@/components/marketing/eligibility-quiz"
+import { EventPopup } from "@/components/marketing/event-popup"
 import { EventsSection } from "@/components/marketing/events-section"
 import { Hero } from "@/components/marketing/hero"
 import { Journal } from "@/components/marketing/journal"
@@ -19,6 +20,7 @@ import {
   getArticles,
   getBusiness,
   getDocumentationTimelines,
+  getEventPopupData,
   getFeaturedTeamMember,
   getHomeContent,
   getHomeEvents,
@@ -48,6 +50,7 @@ export default async function HomePage() {
     visas,
     documentationTimelines,
     events,
+    eventPopup,
   ] = await Promise.all([
     getHomeContent(),
     getBusiness(),
@@ -60,6 +63,7 @@ export default async function HomePage() {
     getVisaSuccesses(),
     getDocumentationTimelines(),
     getHomeEvents(3),
+    getEventPopupData(),
   ])
 
   return (
@@ -100,6 +104,7 @@ export default async function HomePage() {
       <EventsSection events={events} />
       <Consultation content={content} business={business} />
       <EligibilityQuiz whatsappUrl={business.whatsappUrl} />
+      {eventPopup && <EventPopup popup={eventPopup} />}
     </>
   )
 }

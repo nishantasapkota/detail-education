@@ -12,12 +12,17 @@ const DottedMap = dottedMapPackage.default
 
 const CITIES = {
   kathmandu: { lat: 27.7172, lng: 85.324 },
-  usa: { lat: 40.7128, lng: -74.006 },
+  australia: { lat: -28.0, lng: 144.0 },
   uk: { lat: 51.5074, lng: -0.1278 },
-  germany: { lat: 52.52, lng: 13.405 },
+  canada: { lat: 46.5, lng: -84.8 },
+  "new-zealand": { lat: -36.8485, lng: 174.7633 },
+  finland: { lat: 61.9241, lng: 25.7482 },
+  italy: { lat: 42.5, lng: 12.5 },
+  cyprus: { lat: 35.1264, lng: 33.4299 },
+  malta: { lat: 35.9375, lng: 14.3754 },
   japan: { lat: 35.6762, lng: 139.6503 },
-  canada: { lat: 49.2827, lng: -123.1207 },
-  australia: { lat: -33.8688, lng: 151.2093 },
+  india: { lat: 19.0, lng: 77.5 },
+  dubai: { lat: 25.2048, lng: 55.2708 },
 }
 
 const WIDTH = 135

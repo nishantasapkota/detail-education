@@ -27,6 +27,7 @@ export const events = defineResource({
       coverImage: imageUrl().default(null),
       capacity: z.coerce.number().int().min(0).max(100_000).default(0),
       registrationOpen: z.boolean().default(true),
+      featuredInPopup: z.boolean().default(false),
       status: z.enum(EVENT_STATUSES).default("draft"),
     })
     .refine((e) => !e.endsAt || e.endsAt >= e.startsAt, { path: ["endsAt"], message: "Ends before it starts" }),
@@ -47,11 +48,17 @@ export const events = defineResource({
       ],
     },
     {
-      title: "Sign-ups",
+      title: "Sign-ups & popup",
       fields: [
         { type: "select", name: "status", label: "Status", options: toOptions(EVENT_STATUSES) },
         { type: "number", name: "capacity", label: "Capacity", min: 0, help: "0 = unlimited" },
         { type: "boolean", name: "registrationOpen", label: "Registration open" },
+        {
+          type: "boolean",
+          name: "featuredInPopup",
+          label: "Feature in event popup ad",
+          help: "Prioritize this event in the promotional popup when enabled in Site settings.",
+        },
       ],
     },
   ],
@@ -59,6 +66,7 @@ export const events = defineResource({
     { name: "title", label: "Event", kind: "title" },
     { name: "type", label: "Type", kind: "badge" },
     { name: "startsAt", label: "Date", kind: "date" },
+    { name: "featuredInPopup", label: "Popup", kind: "boolean" },
     { name: "status", label: "Status", kind: "badge" },
   ],
   titleField: "title",
@@ -68,5 +76,13 @@ export const events = defineResource({
   uniqueField: "slug",
   publicPath: (d) => (d.status === "published" ? `/events/${d.slug}` : null),
   cacheTags: ["events"],
-  defaults: { type: "seminar", status: "draft", capacity: 0, registrationOpen: true, coverImage: null, body: "" },
+  defaults: {
+    type: "seminar",
+    status: "draft",
+    capacity: 0,
+    registrationOpen: true,
+    featuredInPopup: false,
+    coverImage: null,
+    body: "",
+  },
 })

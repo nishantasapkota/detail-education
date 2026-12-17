@@ -17,6 +17,7 @@ import Link from "next/link"
 
 import { AddLeadButton } from "@/components/admin/leads/add-lead"
 import { navForRole } from "@/components/admin/nav"
+import { DatabaseStorageCard } from "@/components/admin/storage-card"
 import {
   AvatarInitials,
   EmptyState,
@@ -35,6 +36,7 @@ import { cn } from "@/lib/utils"
 import { listActivity } from "@/services/activity.service"
 import { countItems } from "@/services/cms.service"
 import { leadStats } from "@/services/lead.service"
+import { getDatabaseStorageStats } from "@/services/storage.service"
 
 export const metadata: Metadata = { title: "Dashboard" }
 
@@ -64,6 +66,7 @@ export default async function DashboardPage() {
   const seesContent = can(user.role, "content.manage")
   const seesEvents = can(user.role, "events.manage")
   const seesActivity = can(user.role, "activity.view")
+  const seesStorage = can(user.role, "settings.manage")
 
   const [
     leads,
@@ -82,6 +85,7 @@ export default async function DashboardPage() {
     partnersCount,
     processCount,
     activity,
+    storage,
   ] = await Promise.all([
     seesLeads ? leadStats() : null,
     countItems(RESOURCES.articles, { status: "published" }),
@@ -99,6 +103,7 @@ export default async function DashboardPage() {
     countItems(RESOURCES.partners),
     countItems(RESOURCES["process-steps"]),
     seesActivity ? listActivity(8) : null,
+    seesStorage ? getDatabaseStorageStats({ includeCollections: true }) : null,
   ])
 
   const countsByHref: Record<string, number> = {
@@ -340,11 +345,11 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {/* Workspace Hub + Recent Activity */}
+      {/* Workspace Hub + Right Column (Database Storage & Recent Activity) */}
       <div
         className={cn(
           "grid items-start gap-6",
-          activity ? "lg:grid-cols-[1.45fr_1fr]" : "grid-cols-1"
+          activity || storage ? "lg:grid-cols-[1.45fr_1fr]" : "grid-cols-1"
         )}
       >
         <Panel>
@@ -396,59 +401,65 @@ export default async function DashboardPage() {
           </div>
         </Panel>
 
-        {activity && (
-          <Panel>
-            <PanelHeader
-              title="Recent activity"
-              description="Latest edits across the admin"
-              actions={
-                <Link
-                  href="/admin/activity"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  View all <ArrowUpRight className="size-3.5" />
-                </Link>
-              }
-            />
-            {activity.length === 0 ? (
-              <EmptyState
-                title="No activity yet"
-                description="Changes made by staff will appear here."
-              />
-            ) : (
-              <ul className="divide-y divide-border/70 text-sm">
-                {activity.map((entry) => (
-                  <li key={entry.id} className="flex items-start gap-3 px-5 py-3">
-                    <AvatarInitials
-                      name={entry.actorName}
-                      className="mt-0.5 size-7 text-[11px]"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs leading-relaxed text-foreground">
-                        <span className="font-medium">{entry.actorName}</span>{" "}
-                        <span className="text-muted-foreground">
-                          {entry.action} {entry.resource.toLowerCase()}
-                        </span>{" "}
-                        {entry.href ? (
-                          <Link
-                            href={entry.href}
-                            className="font-medium underline-offset-4 hover:underline"
-                          >
-                            {entry.title}
-                          </Link>
-                        ) : (
-                          <span className="font-medium">{entry.title}</span>
-                        )}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {formatDate(entry.at, true)}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+        {(storage || activity) && (
+          <div className="space-y-6">
+            {storage && <DatabaseStorageCard stats={storage} />}
+
+            {activity && (
+              <Panel>
+                <PanelHeader
+                  title="Recent activity"
+                  description="Latest edits across the admin"
+                  actions={
+                    <Link
+                      href="/admin/activity"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      View all <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  }
+                />
+                {activity.length === 0 ? (
+                  <EmptyState
+                    title="No activity yet"
+                    description="Changes made by staff will appear here."
+                  />
+                ) : (
+                  <ul className="divide-y divide-border/70 text-sm">
+                    {activity.map((entry) => (
+                      <li key={entry.id} className="flex items-start gap-3 px-5 py-3">
+                        <AvatarInitials
+                          name={entry.actorName}
+                          className="mt-0.5 size-7 text-[11px]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs leading-relaxed text-foreground">
+                            <span className="font-medium">{entry.actorName}</span>{" "}
+                            <span className="text-muted-foreground">
+                              {entry.action} {entry.resource.toLowerCase()}
+                            </span>{" "}
+                            {entry.href ? (
+                              <Link
+                                href={entry.href}
+                                className="font-medium underline-offset-4 hover:underline"
+                              >
+                                {entry.title}
+                              </Link>
+                            ) : (
+                              <span className="font-medium">{entry.title}</span>
+                            )}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            {formatDate(entry.at, true)}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
             )}
-          </Panel>
+          </div>
         )}
       </div>
     </>

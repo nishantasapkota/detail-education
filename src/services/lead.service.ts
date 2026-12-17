@@ -25,7 +25,20 @@ import { ELIGIBILITY_QUESTIONS, matchEligibility } from "@/lib/eligibility-quiz"
 import { Lead } from "@/models/Lead"
 import { getQuizCountries } from "@/services/content.service"
 import { notifyNewLead } from "@/services/push.service"
+import { maybeAlertLowStorage } from "@/services/storage.service"
 import { User } from "@/models/User"
+
+export const CLOSED_LEAD_STATUSES = ["lost", "enrolled"] as const
+export const CLOSED_LEAD_RETENTION_DAYS = 7
+const RETENTION_MS = CLOSED_LEAD_RETENTION_DAYS * 24 * 60 * 60 * 1000
+const PURGE_THROTTLE_MS = 10 * 60 * 1000
+
+let lastPurgeAt = 0
+let indexesEnsured = false
+
+export function isClosedLeadStatus(status: string): boolean {
+  return (CLOSED_LEAD_STATUSES as readonly string[]).includes(status)
+}
 
 export type LeadNote = {
   id: string
@@ -51,9 +64,12 @@ export type LeadRow = {
   assignedName: string | null
   createdAt: string
   lastActivityAt: string
+  autoDeleteAt: string | null
 }
 
 export type LeadDetail = LeadRow & { notes: LeadNote[] }
+
+export type LeadExportRow = LeadRow & { notesSummary: string }
 
 type RawLead = Record<string, unknown> & { _id: Types.ObjectId }
 
@@ -78,7 +94,89 @@ function toRow(d: RawLead): LeadRow {
     lastActivityAt: new Date(
       (d.lastActivityAt ?? d.updatedAt ?? d.createdAt) as Date
     ).toISOString(),
+    autoDeleteAt: d.autoDeleteAt ? new Date(d.autoDeleteAt as Date).toISOString() : null,
   }
+}
+
+/**
+ * Deletes lost or converted ("enrolled") leads older than 7 days and backfills
+ * `autoDeleteAt` on any legacy closed leads so MongoDB's native TTL index handles
+ * them automatically going forward. Throttled to once every 10 minutes unless forced.
+ */
+export async function purgeExpiredClosedLeads(
+  force = false
+): Promise<{ deleted: number; backfilled: number }> {
+  const nowMs = Date.now()
+  if (!force && nowMs - lastPurgeAt < PURGE_THROTTLE_MS) {
+    return { deleted: 0, backfilled: 0 }
+  }
+  lastPurgeAt = nowMs
+
+  await connectDB()
+
+  if (!indexesEnsured) {
+    indexesEnsured = true
+    await Lead.createIndexes().catch((err) => {
+      indexesEnsured = false
+      console.error("[leads] ensure indexes failed", err)
+    })
+  }
+
+  const now = new Date(nowMs)
+  const cutoff = new Date(nowMs - RETENTION_MS)
+
+  const deleteRes = await Lead.deleteMany({
+    status: { $in: [...CLOSED_LEAD_STATUSES] },
+    $or: [
+      { autoDeleteAt: { $lte: now } },
+      {
+        $and: [
+          { $or: [{ autoDeleteAt: null }, { autoDeleteAt: { $exists: false } }] },
+          {
+            $or: [
+              { lastActivityAt: { $lte: cutoff } },
+              {
+                lastActivityAt: { $exists: false },
+                updatedAt: { $lte: cutoff },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+
+  // Backfill autoDeleteAt for any existing lost/enrolled lead still within its 7-day window.
+  const legacyClosed = await Lead.find({
+    status: { $in: [...CLOSED_LEAD_STATUSES] },
+    $or: [{ autoDeleteAt: null }, { autoDeleteAt: { $exists: false } }],
+  })
+    .select("_id lastActivityAt updatedAt createdAt")
+    .lean<
+      Array<{
+        _id: Types.ObjectId
+        lastActivityAt?: Date
+        updatedAt?: Date
+        createdAt?: Date
+      }>
+    >()
+
+  let backfilled = 0
+  if (legacyClosed.length > 0) {
+    const ops = legacyClosed.map((doc) => {
+      const closedAt = doc.lastActivityAt ?? doc.updatedAt ?? doc.createdAt ?? now
+      return {
+        updateOne: {
+          filter: { _id: doc._id },
+          update: { $set: { autoDeleteAt: new Date(closedAt.getTime() + RETENTION_MS) } },
+        },
+      }
+    })
+    const bulkRes = await Lead.bulkWrite(ops, { ordered: false })
+    backfilled = bulkRes.modifiedCount
+  }
+
+  return { deleted: deleteRes.deletedCount ?? 0, backfilled }
 }
 
 function parseId(id: string) {
@@ -93,14 +191,18 @@ function announce(lead: {
   country: string
   enquiryType?: string
 }) {
-  after(() =>
-    notifyNewLead({
-      id: lead._id.toString(),
-      fullName: lead.fullName,
-      country: lead.country,
-      enquiryType: lead.enquiryType,
-    })
-  )
+  after(async () => {
+    await Promise.allSettled([
+      notifyNewLead({
+        id: lead._id.toString(),
+        fullName: lead.fullName,
+        country: lead.country,
+        enquiryType: lead.enquiryType,
+      }),
+      purgeExpiredClosedLeads(),
+      maybeAlertLowStorage(),
+    ])
+  })
 }
 
 /** Public consultation form. */
@@ -239,19 +341,30 @@ export type LeadQuery = {
   userId?: string
 }
 
-export async function listLeads(query: LeadQuery) {
-  await connectDB()
-  const limit = 25
-  const page = Math.max(query.page ?? 1, 1)
+function buildLeadFilter(query: Pick<LeadQuery, "q" | "status" | "mine" | "userId">) {
   const filter: Record<string, unknown> = {}
-  if (query.status && (LEAD_STATUSES as readonly string[]).includes(query.status))
+  if (query.status === "closed") {
+    filter.status = { $in: [...CLOSED_LEAD_STATUSES] }
+  } else if (query.status && (LEAD_STATUSES as readonly string[]).includes(query.status)) {
     filter.status = query.status
+  }
   if (query.mine && query.userId) filter.assignedTo = query.userId
   const q = query.q?.trim().slice(0, 80)
   if (q) {
     const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
     filter.$or = [{ fullName: re }, { phone: re }, { email: re }]
   }
+  return filter
+}
+
+export async function listLeads(query: LeadQuery) {
+  await connectDB()
+  await purgeExpiredClosedLeads().catch((err) =>
+    console.error("[leads] scheduled cleanup failed", err)
+  )
+  const limit = 25
+  const page = Math.max(query.page ?? 1, 1)
+  const filter = buildLeadFilter(query)
 
   const base = { ...filter }
   delete base.status
@@ -284,6 +397,30 @@ export async function listLeads(query: LeadQuery) {
   }
 }
 
+/** Returns matching leads (including a compact notes summary) for Excel export. */
+export async function exportLeadsForExcel(
+  query: Pick<LeadQuery, "q" | "status" | "mine" | "userId">
+): Promise<LeadExportRow[]> {
+  await connectDB()
+  await purgeExpiredClosedLeads().catch((err) =>
+    console.error("[leads] cleanup before export failed", err)
+  )
+  const filter = buildLeadFilter(query)
+  const docs = await Lead.find(filter).sort({ createdAt: -1 }).lean<RawLead[]>()
+  return docs.map((d) => {
+    const rawNotes = (d.notes as Array<Record<string, unknown>> | undefined) ?? []
+    const notesSummary = rawNotes
+      .filter((n) => n.kind !== "event")
+      .slice(-5)
+      .map((n) => `${String(n.authorName ?? "Staff")}: ${String(n.body ?? "").trim()}`)
+      .join("\n")
+    return {
+      ...toRow(d),
+      notesSummary,
+    }
+  })
+}
+
 export async function getLead(id: string): Promise<LeadDetail> {
   await connectDB()
   const d = await Lead.findById(parseId(id)).lean<RawLead>()
@@ -311,6 +448,15 @@ export async function updateLead(id: string, input: unknown, actor: SessionUser)
   if (data.status && data.status !== lead.status) {
     events.push(`Status: ${lead.status} → ${data.status}`)
     lead.status = data.status
+    if (isClosedLeadStatus(data.status)) {
+      lead.autoDeleteAt = new Date(Date.now() + RETENTION_MS)
+      events.push(
+        `Scheduled for auto-deletion in ${CLOSED_LEAD_RETENTION_DAYS} days (${data.status})`
+      )
+    } else if (lead.autoDeleteAt) {
+      lead.autoDeleteAt = null
+      events.push("Auto-deletion cancelled (reopened)")
+    }
   }
   if (data.assignedTo !== undefined && data.assignedTo !== lead.assignedTo) {
     if (data.assignedTo) {
@@ -380,6 +526,9 @@ export async function countNewLeads(): Promise<number> {
 
 export async function leadStats() {
   await connectDB()
+  await purgeExpiredClosedLeads().catch((err) =>
+    console.error("[leads] scheduled cleanup failed", err)
+  )
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   const [newThisWeek, open, byStatus, recent] = await Promise.all([
     Lead.countDocuments({ createdAt: { $gte: weekAgo } }),

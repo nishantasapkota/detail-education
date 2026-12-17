@@ -35,11 +35,27 @@ const leadSchema = new Schema(
     assignedName: { type: String, default: null },
     notes: { type: [noteSchema], default: [] },
     lastActivityAt: { type: Date, default: Date.now },
+    // Set to +7 days when status becomes "lost" or "enrolled" (converted); MongoDB TTL deletes it automatically.
+    autoDeleteAt: { type: Date, default: null },
   },
   { timestamps: true }
 )
 
+const CLOSED_STATUSES = new Set<string>(["lost", "enrolled"])
+const RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+
+leadSchema.pre("save", function syncAutoDeleteAt() {
+  if (CLOSED_STATUSES.has(this.status)) {
+    if (!this.autoDeleteAt || this.isModified("status")) {
+      this.autoDeleteAt = new Date(Date.now() + RETENTION_MS)
+    }
+  } else if (this.autoDeleteAt) {
+    this.autoDeleteAt = null
+  }
+})
+
 leadSchema.index({ createdAt: -1 })
+leadSchema.index({ autoDeleteAt: 1 }, { expireAfterSeconds: 0 })
 
 export type LeadDoc = InferSchemaType<typeof leadSchema>
 
