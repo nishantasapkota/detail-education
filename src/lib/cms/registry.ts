@@ -10,6 +10,7 @@ import { services } from "@/lib/cms/resources/services"
 import { team } from "@/lib/cms/resources/team"
 import { testPrep } from "@/lib/cms/resources/test-prep"
 import { testimonials } from "@/lib/cms/resources/testimonials"
+import { universities } from "@/lib/cms/resources/universities"
 import { videoStories } from "@/lib/cms/resources/video-stories"
 import { visaSuccesses } from "@/lib/cms/resources/visa-successes"
 import type { ResourceDef } from "@/lib/cms/types"
@@ -17,6 +18,7 @@ import type { ResourceDef } from "@/lib/cms/types"
 /** Every CMS content type, by URL key (/admin/<key>). */
 export const RESOURCES = {
   destinations,
+  universities,
   documentation,
   articles,
   courses,

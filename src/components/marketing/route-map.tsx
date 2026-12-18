@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 const GOLD = "#E39D48"
 
-/** Cropped generously around all 11 routes so the map fills the hero at large scale without clipping. */
+/** Cropped generously around all 12 routes so the map fills the hero at large scale without clipping. */
 const VIEW = { x: 18, y: 4, w: 120, h: 57 }
 
 /** A gentle arc from Kathmandu to the destination, bowed upward like a flight path. */

@@ -23,7 +23,8 @@ export const NAV_LINKS = [
 export const MAP_VIEWBOX = { width: 135, height: 64 } as const
 export const MAP_HUB = { x: 99.68, y: 27.64, name: "Kathmandu" } as const
 export const MAP_DESTINATIONS = [
-  { id: "canada", name: "Canada", x: 39.5, y: 19.2, label: "below", tip: "PGWP • Top Co-op" },
+  { id: "canada", name: "Canada", x: 38.84, y: 17.19, label: "above", tip: "PGWP • Top Co-op" },
+  { id: "usa", name: "USA", x: 38.28, y: 22.79, label: "below", tip: "4,000+ Colleges • OPT" },
   { id: "uk", name: "UK", x: 67.45, y: 15.83, label: "left", tip: "Russell Group • 1-Yr MSc" },
   { id: "finland", name: "Finland", x: 77.21, y: 8.64, label: "right", tip: "Nordic Innovation • Scholarships" },
   { id: "italy", name: "Italy", x: 72.21, y: 20.81, label: "left", tip: "Public Unis • Low Tuition" },

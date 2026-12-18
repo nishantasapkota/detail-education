@@ -3,7 +3,10 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 
 import {
+  countryToSlug,
+  DOCUMENTATION_COUNTRY_LABELS,
   DOCUMENTATION_COUNTRY_ORDER,
+  resolveUniversityCountry,
   type DocumentationCountryId,
 } from "@/config/documentation"
 import {
@@ -46,6 +49,7 @@ import {
   chatHelp,
 } from "@/lib/cms/singletons"
 import { connectDB } from "@/lib/db/mongoose"
+import { UNIVERSITY_TYPES } from "@/lib/validations/university"
 import { readSingletonValues } from "@/services/singleton.service"
 import type {
   CourseDirectoryCard,
@@ -58,6 +62,12 @@ import type {
   ServiceDirectoryPage,
   ServiceFilterOption,
 } from "@/types/service"
+import type {
+  University,
+  UniversityCountryOption,
+  UniversityDirectoryPage,
+  UniversityFilterOption,
+} from "@/types/university"
 import type { VisaDirectoryPage, VisaFilterOption } from "@/types/visa"
 
 /**
@@ -1409,4 +1419,177 @@ export async function getInitialVisaDirectoryPage(): Promise<VisaDirectoryPage> 
   cacheLife("days")
   cacheTag("visas")
   return getVisaDirectoryPage()
+}
+
+const UNIVERSITY_PAGE_SIZE = 9
+
+function emptyUniversityDirectory(page: number): UniversityDirectoryPage {
+  return {
+    items: [],
+    total: 0,
+    totalAll: 0,
+    page,
+    pageSize: UNIVERSITY_PAGE_SIZE,
+    countries: [],
+    types: [],
+    scholarships: 0,
+  }
+}
+
+function mapUniversityDoc(d: CmsDoc): University {
+  return {
+    id: d.id,
+    name: String(d.name ?? ""),
+    slug: String(d.slug ?? ""),
+    country: String(d.country ?? ""),
+    city: String(d.city ?? ""),
+    type: String(d.type ?? ""),
+    ranking: String(d.ranking ?? ""),
+    tuition: String(d.tuition ?? ""),
+    intakes: String(d.intakes ?? ""),
+    summary: String(d.summary ?? ""),
+    programs: Array.isArray(d.programs) ? d.programs.map(String) : [],
+    scholarshipAvailable: Boolean(d.scholarshipAvailable),
+    website: (d.website as string | null) ?? null,
+    logo: (d.logo as string | null) ?? null,
+    coverImage: (d.coverImage as string | null) ?? null,
+    featured: Boolean(d.featured),
+  }
+}
+
+/** Server-side search, country/type/scholarship filters, facets, and pagination for /universities and /api/universities. */
+export async function getUniversityDirectoryPage({
+  q = "",
+  country,
+  type,
+  scholarship,
+  page = 1,
+}: {
+  q?: string
+  country?: string
+  type?: string
+  scholarship?: boolean
+  page?: number
+} = {}): Promise<UniversityDirectoryPage> {
+  const currentPage = Math.max(1, Math.floor(page))
+  if (!process.env.MONGODB_URI) return emptyUniversityDirectory(currentPage)
+
+  const baseFilter: Record<string, unknown> = { published: true }
+  const mongoFilter: Record<string, unknown> = { ...baseFilter }
+
+  const canonicalCountry = resolveUniversityCountry(country)
+  if (canonicalCountry) {
+    mongoFilter.country = {
+      $regex: `^${escapeRegex(canonicalCountry)}$`,
+      $options: "i",
+    }
+  }
+  if (type) mongoFilter.type = type
+  if (scholarship) mongoFilter.scholarshipAvailable = true
+
+  const normalizedQuery = q.trim().slice(0, 100)
+  if (normalizedQuery) {
+    const searchExpression = { $regex: escapeRegex(normalizedQuery), $options: "i" }
+    mongoFilter.$or = [
+      "name",
+      "country",
+      "city",
+      "ranking",
+      "summary",
+      "intakes",
+      "programs",
+    ].map((field) => ({ [field]: searchExpression }))
+  }
+
+  try {
+    const conn = await connectDB()
+    const collection = conn.connection.collection("universities")
+    const [[facets], rows, total, totalAll] = await Promise.all([
+      collection
+        .aggregate<{
+          countries: { _id: string; count: number }[]
+          types: { _id: string; count: number }[]
+          scholarships: { count: number }[]
+        }>([
+          { $match: baseFilter },
+          {
+            $facet: {
+              countries: [
+                { $match: { country: { $nin: [null, ""] } } },
+                { $group: { _id: "$country", count: { $sum: 1 } } },
+              ],
+              types: [
+                { $match: { type: { $nin: [null, ""] } } },
+                { $group: { _id: "$type", count: { $sum: 1 } } },
+              ],
+              scholarships: [
+                { $match: { scholarshipAvailable: true } },
+                { $count: "count" },
+              ],
+            },
+          },
+        ])
+        .toArray(),
+      collection
+        .find(mongoFilter)
+        .sort({ featured: -1, order: 1, name: 1 })
+        .skip((currentPage - 1) * UNIVERSITY_PAGE_SIZE)
+        .limit(UNIVERSITY_PAGE_SIZE)
+        .toArray(),
+      collection.countDocuments(mongoFilter),
+      collection.countDocuments(baseFilter),
+    ])
+
+    const countryCounts = new Map<string, number>()
+    for (const item of facets?.countries ?? []) {
+      const name = resolveUniversityCountry(String(item._id ?? ""))
+      if (!name) continue
+      countryCounts.set(name, (countryCounts.get(name) ?? 0) + Number(item.count))
+    }
+
+    const orderedCountries: UniversityCountryOption[] = []
+    for (const id of DOCUMENTATION_COUNTRY_ORDER) {
+      const label = DOCUMENTATION_COUNTRY_LABELS[id]
+      const count = countryCounts.get(label) ?? 0
+      if (count > 0) {
+        orderedCountries.push({ value: label, slug: id, count })
+        countryCounts.delete(label)
+      }
+    }
+    for (const [value, count] of [...countryCounts.entries()].sort(([a], [b]) =>
+      a.localeCompare(b)
+    )) {
+      if (count > 0) orderedCountries.push({ value, slug: countryToSlug(value), count })
+    }
+
+    const typeCounts = new Map(
+      (facets?.types ?? []).map((item) => [String(item._id), Number(item.count)])
+    )
+    const types: UniversityFilterOption[] = UNIVERSITY_TYPES.flatMap((value) => {
+      const count = typeCounts.get(value) ?? 0
+      return count > 0 ? [{ value, count }] : []
+    })
+
+    return {
+      items: rows.map((row) => mapUniversityDoc(serializeDoc(row))),
+      total,
+      totalAll,
+      page: currentPage,
+      pageSize: UNIVERSITY_PAGE_SIZE,
+      countries: orderedCountries,
+      types,
+      scholarships: Number(facets?.scholarships?.[0]?.count ?? 0),
+    }
+  } catch (error) {
+    console.error("[content] university directory read failed", error)
+    return emptyUniversityDirectory(currentPage)
+  }
+}
+
+/** Cached first page so /universities renders an instant static shell. */
+export async function getInitialUniversityDirectoryPage(): Promise<UniversityDirectoryPage> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag("universities")
+  return getUniversityDirectoryPage()
 }

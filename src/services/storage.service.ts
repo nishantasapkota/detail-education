@@ -43,6 +43,7 @@ const COLLECTION_LABELS: Record<string, string> = {
   onlineapplications: "Online applications",
   articles: "Journal articles",
   destinations: "Destinations",
+  universities: "Universities",
   study_courses: "Courses",
   courses: "Test prep",
   offering_services: "Services",

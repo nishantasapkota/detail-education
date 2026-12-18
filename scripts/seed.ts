@@ -4,8 +4,9 @@
  *
  *   pnpm db:seed               add anything missing
  *   pnpm db:seed --articles    also reset the sample journal articles to their seed text
- *   pnpm db:seed --drafts      only add the unpublished drafts in src/data/draft-content.ts
- *   pnpm db:seed --quiz        only add the starter quiz countries
+ *   pnpm db:seed --drafts        only add the unpublished drafts in src/data/draft-content.ts
+ *   pnpm db:seed --quiz          only add the starter quiz countries
+ *   pnpm db:seed --universities  only add the starter universities
  */
 import mongoose from "mongoose"
 
@@ -20,6 +21,7 @@ import { DOCUMENTATION_COUNTRY_ORDER } from "../src/config/documentation.ts"
 import { DOCUMENTATION_TIMELINES } from "../src/data/documentation-timelines.ts"
 import { SEED_STUDY_COURSES } from "../src/data/seed-courses.ts"
 import { SEED_OFFERING_SERVICES } from "../src/data/seed-services.ts"
+import { SEED_UNIVERSITIES } from "../src/data/seed-universities.ts"
 import {
   ABOUT_DEFAULTS,
   BUSINESS_DEFAULTS,
@@ -96,6 +98,13 @@ if (process.argv.includes("--quiz")) {
   process.exit(0)
 }
 
+if (process.argv.includes("--universities")) {
+  await seed("universities", "slug", SEED_UNIVERSITIES)
+  await mongoose.disconnect()
+  console.log("Universities added. Edit them in Admin → Universities.")
+  process.exit(0)
+}
+
 if (process.argv.includes("--drafts")) {
   await seed("destinations", "slug", DRAFT_DESTINATIONS)
   await seed("courses", "slug", DRAFT_TEST_PREP)
@@ -163,6 +172,7 @@ await seed("services", "slug", SEED_SERVICES)
 await seed("offering_services", "slug", SEED_OFFERING_SERVICES)
 await seed("courses", "slug", SEED_COURSES)
 await seed("study_courses", "slug", SEED_STUDY_COURSES)
+await seed("universities", "slug", SEED_UNIVERSITIES)
 await seed("testimonials", "name", SEED_TESTIMONIALS)
 await seed("team", "name", SEED_TEAM)
 await seed("partners", "name", SEED_PARTNERS)

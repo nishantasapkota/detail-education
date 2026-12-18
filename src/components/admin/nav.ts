@@ -12,6 +12,7 @@ import {
   History,
   ImageIcon,
   Inbox,
+  Landmark,
   LayoutDashboard,
   ListOrdered,
   MessageSquareQuote,
@@ -106,6 +107,15 @@ export const ADMIN_NAV: NavGroup[] = [
         permission: "content.manage",
         createHref: "/admin/destinations/new",
         createLabel: "New destination",
+      },
+      {
+        href: "/admin/universities",
+        label: "Universities",
+        description: "Universities and colleges shown on the /universities directory",
+        icon: Landmark,
+        permission: "content.manage",
+        createHref: "/admin/universities/new",
+        createLabel: "New university",
       },
       {
         href: "/admin/quiz-countries",

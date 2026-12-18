@@ -1,7 +1,8 @@
 "use client"
 
+import Link from "next/link"
 import { useId, useRef, useState } from "react"
-import { ArrowUpRight, ChevronDown } from "lucide-react"
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react"
 
 import { gsap, REDUCED_MOTION, useGSAP } from "@/components/motion/gsap"
 import { Reveal } from "@/components/motion/reveal"
@@ -13,17 +14,24 @@ const COUNTRY_MAPS: Record<
   { viewBox: string; x: number; y: number }
 > = {
   canada: { viewBox: "6 6 31 22", x: 21.5, y: 17.32 },
-  japan: { viewBox: "110 14 22 22", x: 120.5, y: 24.25 },
-  uk: { viewBox: "61 9 14 13", x: 67.5, y: 15.59 },
   usa: { viewBox: "28 13 24 17", x: 40, y: 21.65 },
+  uk: { viewBox: "61 9 14 13", x: 67.5, y: 15.59 },
   finland: { viewBox: "68 2 16 13", x: 76, y: 8.5 },
+  italy: { viewBox: "64 14 16 13", x: 72.21, y: 20.81 },
+  malta: { viewBox: "65 17.5 16 13", x: 72.92, y: 24.0 },
+  cyprus: { viewBox: "72 18 16 13", x: 80.11, y: 24.37 },
+  dubai: { viewBox: "78 21 20 15", x: 88.34, y: 28.7 },
+  india: { viewBox: "85 22 24 18", x: 96.7, y: 31.2 },
+  japan: { viewBox: "110 14 22 22", x: 120.5, y: 24.25 },
   australia: { viewBox: "110 40 28 23", x: 124.5, y: 51.96 },
+  "new-zealand": { viewBox: "120 45 20 17", x: 133.4, y: 53.6 },
   germany: { viewBox: "66 9 14 13", x: 72.5, y: 15.59 },
 }
 
 function DestinationMap({ id, name }: { id: DocumentationCountryId; name: string }) {
   const map = COUNTRY_MAPS[id]
   const gradientId = `destination-map-glow-${useId().replace(/:/g, "")}`
+  if (!map) return null
 
   return (
     <div className="relative mt-6 aspect-[2.1/1] overflow-hidden rounded-2xl">
@@ -244,18 +252,30 @@ export function DocumentationTimeline({
               vary.
             </p>
 
-            <a
-              href={country.officialUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="group mt-7 inline-flex w-fit items-center gap-2 rounded-full border border-brand-gold/60 px-4 py-2.5 text-xs font-semibold text-brand-forest transition hover:bg-brand-gold hover:text-brand-forest focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
-            >
-              {country.officialLabel}
-              <ArrowUpRight
-                aria-hidden
-                className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href={country.officialUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex w-fit items-center gap-2 rounded-full border border-brand-gold/60 px-4 py-2.5 text-xs font-semibold text-brand-forest transition hover:bg-brand-gold hover:text-brand-forest focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+              >
+                {country.officialLabel}
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+              <Link
+                href={`/universities?country=${encodeURIComponent(country.id)}`}
+                className="group inline-flex w-fit items-center gap-2 rounded-full bg-brand-forest px-4 py-2.5 text-xs font-semibold text-[#f5f1e8] transition hover:bg-brand-forest-mid focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+              >
+                See universities list
+                <ArrowRight
+                  aria-hidden
+                  className="size-3.5 text-brand-gold transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </div>
             </div>
           </aside>
 

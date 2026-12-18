@@ -73,6 +73,7 @@ export default async function DashboardPage() {
     publishedArticles,
     draftArticles,
     destinationsCount,
+    universitiesCount,
     coursesCount,
     testPrepCount,
     servicesCount,
@@ -91,6 +92,7 @@ export default async function DashboardPage() {
     countItems(RESOURCES.articles, { status: "published" }),
     countItems(RESOURCES.articles, { status: "draft" }),
     countItems(RESOURCES.destinations),
+    countItems(RESOURCES.universities),
     countItems(RESOURCES.courses),
     countItems(RESOURCES["test-prep"]),
     countItems(RESOURCES.services),
@@ -109,6 +111,7 @@ export default async function DashboardPage() {
   const countsByHref: Record<string, number> = {
     "/admin/events": eventsCount,
     "/admin/destinations": destinationsCount,
+    "/admin/universities": universitiesCount,
     "/admin/courses": coursesCount,
     "/admin/test-prep": testPrepCount,
     "/admin/services": servicesCount,

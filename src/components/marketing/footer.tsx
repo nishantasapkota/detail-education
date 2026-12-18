@@ -9,6 +9,7 @@ import { getBusiness } from "@/services/content.service"
 
 const STUDY_ABROAD = [
   { href: "/destinations", label: "Destinations" },
+  { href: "/universities", label: "Universities" },
   { href: "/courses", label: "Courses" },
   { href: "/services", label: "Services" },
   { href: "/test-preparation", label: "Test preparation" },

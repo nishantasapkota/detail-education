@@ -1,18 +1,13 @@
 import { z } from "zod"
 
-import { DOCUMENTATION_COUNTRY_ORDER } from "@/config/documentation"
+import {
+  DOCUMENTATION_COUNTRY_LABELS,
+  DOCUMENTATION_COUNTRY_ORDER,
+} from "@/config/documentation"
 import { order, toOptions } from "@/lib/cms/fields"
 import { defineResource } from "@/lib/cms/types"
 
-const countryLabels: Record<(typeof DOCUMENTATION_COUNTRY_ORDER)[number], string> = {
-  canada: "Canada",
-  japan: "Japan",
-  uk: "United Kingdom",
-  usa: "United States",
-  finland: "Finland",
-  australia: "Australia",
-  germany: "Germany",
-}
+const countryLabels = DOCUMENTATION_COUNTRY_LABELS
 
 const stageSchema = z.object({
   timing: z.string().trim().min(1).max(80),
